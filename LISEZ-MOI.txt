@@ -1,0 +1,56 @@
+TOC - trainer pour Ready or Not
+===============================
+
+INSTALLER
+  Lance Ready-Or-Not-Trainer-Setup.exe et clique sur « Installer ». Tout est inclus,
+  sans droits d'administrateur. Si Windows affiche « Windows a protégé votre
+  ordinateur » : « Informations complémentaires », puis « Exécuter quand même ».
+  Pour mettre à jour, lance le nouvel installateur : tes réglages sont conservés.
+  Pour désinstaller : Paramètres de Windows, Applications.
+
+DÉMARRER
+  1. Ouvre « Ready or Not Trainer (TOC) » dans le menu Démarrer. Le tout premier
+     démarrage peut prendre une demi-minute, les suivants deux secondes.
+  2. Lance le jeu, avant ou après, peu importe.
+  3. Active tes mods. Ils agissent tout de suite et reviennent à la partie suivante.
+
+EN JEU
+  Inser   menu rapide par-dessus le jeu (flèches, Entrée, Échap)
+  Fin     coupe tous les mods d'un coup
+  Pour donner une touche à un mod, clique sur « Raccourci » à côté de lui.
+  Les cadres, le radar et le menu rapide demandent l'affichage
+  « plein écran fenêtré » dans les options vidéo du jeu.
+
+LA CARTE
+  Le bâtiment se dessine tout seul, avec suspects, civils, portes, pièges et preuves.
+  Clique sur un élément pour agir dessus : menotter, ouvrir, désamorcer, y aller...
+  Clique dans le vide pour t'y téléporter ou y envoyer l'escouade.
+
+À SAVOIR
+  - Les mods de jeu marchent en solo ou si tu héberges la partie. Chez les autres,
+    ils sont bloqués.
+  - Ferme TOC ou appuie sur « Fin » pour retrouver le jeu normal.
+  - TOC ne modifie aucun fichier du jeu, sauf les mods .pak que tu installes
+    toi-même depuis la page « Mods du jeu ».
+  - Une mission finie avec des mods est enregistrée comme les autres, même quand
+    elle se termine toute seule parce que tout est réglé. « Rester dans la mission »
+    l'en empêche.
+  - TOC copie tes sauvegardes quand il trouve le jeu. Pour revenir en arrière :
+    page « Sauvegardes », jeu fermé. Les actions « Commandant » changent ta campagne.
+  - Tant que TOC est ouvert, aucun succès Steam ne se débloque, car un succès ne se
+    retire plus. Garde TOC ouvert jusqu'à la fin de la mission. Pour en gagner,
+    joue sans TOC ou coupe « Protéger mes succès Steam » dans les réglages.
+  - Tes réglages, cartes et copies sont rangés dans %LOCALAPPDATA%\TOC, ou à côté
+    de TOC.exe si tu utilises la version sans installation.
+
+SI ÇA COINCE
+  - « Windows refuse l'accès » : le jeu tourne en administrateur. Utilise le bouton
+    proposé par TOC pour le relancer de la même façon.
+  - Après une mise à jour du jeu, un mod peut rester sans effet. Le journal,
+    en bas à droite, note les échecs.
+  - La version sans installation (dossier TOC) a besoin du « .NET 10 Desktop
+    Runtime » de Microsoft. L'installateur, lui, contient tout.
+
+MODIFIER L'OUTIL
+  Le code est dans src, les contrôles dans tests. publier.ps1 refabrique TOC.exe,
+  installer\build.ps1 refabrique l'installateur.

@@ -1,0 +1,65 @@
+<Window x:Class="Toc.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TOC pour Ready or Not" Icon="Assets/toc.ico" Width="1240" Height="800" MinWidth="980" MinHeight="620" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Ink}" Foreground="{StaticResource Paper}" FontFamily="{StaticResource Text}" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="52" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+  <Border x:Name="Shell" BorderBrush="{StaticResource Line}" BorderThickness="1">
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition Height="*"/><RowDefinition Height="32"/></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="206"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+      <!-- barre du haut -->
+      <Border Grid.ColumnSpan="2" Background="{StaticResource Deep}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="206"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+            <Path Data="M9,0 L18,9 L9,18 L0,9 Z" Fill="{StaticResource Accent}" Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center"/>
+            <TextBlock Text="TOC" FontFamily="{StaticResource Head}" FontSize="22" FontWeight="SemiBold" Margin="11,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="34,0,0,0">
+            <Ellipse x:Name="Dot" Width="9" Height="9" VerticalAlignment="Center"/>
+            <TextBlock x:Name="Status" Margin="10,0,0,0" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+            <Button x:Name="Panic" Content="Tout couper" Margin="0,0,10,0" Click="OnPanic" ToolTip="Éteint tous les mods et remet les valeurs du jeu"/>
+            <TextBox x:Name="SearchBox" Width="250" Tag="Rechercher un mod (Ctrl+F)" TextChanged="OnSearch" PreviewKeyDown="OnSearchKey"/>
+          </StackPanel>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,0,0,0">
+            <Button Style="{StaticResource WindowButton}" Click="OnMinimize" ToolTip="Réduire"><Path Data="M0,5 H10" Stroke="{StaticResource Muted}" StrokeThickness="1.2" Width="10" Height="10"/></Button>
+            <Button Style="{StaticResource WindowButton}" Click="OnMaximize" ToolTip="Agrandir"><Path Data="M0.5,0.5 H9.5 V9.5 H0.5 Z" Stroke="{StaticResource Muted}" StrokeThickness="1.2" Width="10" Height="10"/></Button>
+            <Button Style="{StaticResource WindowButton}" Click="OnClose" ToolTip="Fermer"><Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{StaticResource Muted}" StrokeThickness="1.2" Width="10" Height="10"/></Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- menu -->
+      <Border Grid.Row="1" Background="{StaticResource Ink}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel x:Name="Menu" Margin="0,10,0,8"/>
+        </ScrollViewer>
+      </Border>
+
+      <ContentControl x:Name="Host" Grid.Row="1" Grid.Column="1" Focusable="False"/>
+
+      <!-- journal radio -->
+      <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{StaticResource Deep}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+        <DockPanel>
+          <ToggleButton x:Name="JournalButton" DockPanel.Dock="Right" Margin="0,0,14,0" Cursor="Hand" VerticalAlignment="Center" ToolTip="Tout ce que l'outil a fait">
+            <ToggleButton.Template>
+              <ControlTemplate TargetType="ToggleButton">
+                <Border Background="Transparent" Padding="8,4"><TextBlock Text="Journal" Foreground="{StaticResource Muted}" FontSize="12"/></Border>
+              </ControlTemplate>
+            </ToggleButton.Template>
+          </ToggleButton>
+          <TextBlock x:Name="Last" Margin="18,0,18,0" VerticalAlignment="Center" FontSize="12.5" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+      </Border>
+      <Popup IsOpen="{Binding IsChecked, ElementName=JournalButton}" PlacementTarget="{Binding ElementName=JournalButton}" Placement="Top" StaysOpen="False" AllowsTransparency="True" VerticalOffset="-6">
+        <Border Background="{StaticResource Deep}" BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="4" Padding="8" Width="460" Height="320" TextElement.Foreground="{StaticResource Paper}">
+          <ListBox x:Name="Journal" FontSize="12.5"/>
+        </Border>
+      </Popup>
+    </Grid>
+  </Border>
+</Window>

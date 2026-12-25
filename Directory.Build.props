@@ -1,0 +1,7 @@
+<Project>
+  <!-- un exe livré ne doit pas contenir le chemin du dossier où il a été fabriqué -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <PathMap>$(MSBuildThisFileDirectory)=./</PathMap>
+  </PropertyGroup>
+</Project>

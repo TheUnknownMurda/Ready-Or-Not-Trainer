@@ -1,0 +1,11 @@
+# build output
+bin/
+obj/
+dist/
+
+# the author's own copy of the tool, with settings and game saves
+TOC/
+sauvegardes/
+
+.vs/
+*.user
