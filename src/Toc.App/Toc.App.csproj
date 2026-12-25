@@ -10,8 +10,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>Toc.App</RootNamespace>
     <AssemblyName>TOC</AssemblyName>
-    <Version>1.0.0</Version>
-    <AssemblyTitle>TOC pour Ready or Not</AssemblyTitle>
+    <Version>1.1.0</Version>
+    <AssemblyTitle>Ready or Not Trainer (TOC)</AssemblyTitle>
     <Product>TOC</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\toc.ico</ApplicationIcon>
@@ -33,5 +33,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Toc.Core\Toc.Core.csproj" />
     <Resource Include="Assets\toc.ico" />
+    <Using Include="Toc.Core" />
+    <Using Include="Toc.Core.Lang" Static="true" />
   </ItemGroup>
 </Project>

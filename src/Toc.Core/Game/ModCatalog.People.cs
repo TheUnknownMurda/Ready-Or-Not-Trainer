@@ -213,14 +213,14 @@ public static partial class ModCatalog
             Id = "tp_suspect", Section = Section.People, Kind = ModKind.Action, Name = "Aller au prochain suspect", Keywords = "teleport téléporter trouver dernier",
             Help = "Te place derrière le suspect actif le plus proche. Pratique pour trouver le dernier.",
             Needs = InMission,
-            Run = r => GoTo(r.Game, r.Game.Suspects(), "suspect"),
+            Run = r => GoTo(r.Game, r.Game.Suspects(), N("suspect")),
         };
         yield return new Mod
         {
             Id = "tp_civilian", Section = Section.People, Kind = ModKind.Action, Name = "Aller au prochain civil", Keywords = "teleport téléporter trouver dernier otage",
             Help = "Te place derrière le civil le plus proche qui n'est pas encore en sécurité.",
             Needs = InMission,
-            Run = r => GoTo(r.Game, r.Game.Civilians(), "civil"),
+            Run = r => GoTo(r.Game, r.Game.Civilians(), N("civil")),
         };
         yield return new Mod
         {
@@ -232,17 +232,17 @@ public static partial class ModCatalog
             {
                 var g = r.Game;
                 var row = Spawner.Rows(g).FirstOrDefault(x => x.Name == r.Choice || r.Choice.Length == 0);
-                if (row is null) return "Ce niveau ne propose personne à faire apparaître";
+                if (row is null) return T("Ce niveau ne propose personne à faire apparaître");
                 var from = g.CameraPosition;
                 var hit = Trace(g, from, from + g.CameraRotation.Forward * 1500);
                 var at = hit is { } h ? h.Point + h.Normal * 60 : from + g.CameraRotation.Forward * 400;
                 at = FloorNear(g, at, 300, 400) is { } f ? f + new FVector(0, 0, 92) : at;
                 var point = Spawner.Points(g, at, 0).FirstOrDefault();
                 var who = point.Ue is null ? point : Spawner.Spawn(g, row, point);
-                if (who.IsNull) return "Le jeu n'a pas pu créer ce personnage";
+                if (who.IsNull) return T("Le jeu n'a pas pu créer ce personnage");
                 var d = GameContext.PositionOf(g.Me) - at;
                 g.Teleport(who, at, Math.Atan2(d.Y, d.X) * 180 / Math.PI);
-                return $"{row.Label} arrive";
+                return T($"{row.Label} arrive");
             },
         };
     }
@@ -251,8 +251,8 @@ public static partial class ModCatalog
     {
         var me = GameContext.PositionOf(g.Me);
         var t = Free(who).OrderBy(c => (GameContext.PositionOf(c) - me).Length).FirstOrDefault();
-        if (t.Ue is null) return $"Plus aucun {noun} actif";
-        return Behind(g, t) ? $"Derrière le {noun} le plus proche" : "Pas assez de place derrière lui";
+        if (t.Ue is null) return T($"Plus aucun {T(noun)} actif");
+        return Behind(g, t) ? T($"Derrière le {T(noun)} le plus proche") : T("Pas assez de place derrière lui");
     }
 
     /// <summary>Téléporte le joueur derrière un personnage, tourné vers lui.</summary>

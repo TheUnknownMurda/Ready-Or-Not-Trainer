@@ -7,6 +7,8 @@ namespace Toc.Core.Tools;
 /// <summary>Réglages de l'outil, gardés dans un fichier à côté de l'exe.</summary>
 public sealed class ToolSettings
 {
+    /// <summary>« fr », « en », ou rien pour suivre Windows.</summary>
+    public string Language { get; set; } = "";
     public List<string> Favorites { get; set; } = ["god", "ammo", "nostun", "heal", "refill", "tp_aim", "arrest_suspects", "esp_suspects"];
     public Dictionary<string, string> Hotkeys { get; set; } = [];
     /// <summary>Interrupteurs allumés et valeurs des curseurs à la dernière fermeture.</summary>

@@ -55,7 +55,7 @@ public static partial class ModCatalog
                 var bag = r.Game.Inventory.List("InventoryItems");
                 TopUp(bag);
                 RefillGrenades(r.Game, bag);
-                return "Équipement rechargé";
+                return T("Équipement rechargé");
             },
         };
         yield return new Mod
@@ -292,7 +292,7 @@ public static partial class ModCatalog
             if (!name.EndsWith("_C", StringComparison.Ordinal) || name.StartsWith("SKEL_") || name.StartsWith("REINST_")) continue;
             var c = g.Ue.FindClass(name);
             if (c is null || !c.IsA("BaseItem") || c.IsA("BaseArmour") || c.IsA("Headwear")) continue;
-            string kind = c.IsA("BaseGrenade") ? "Grenade" : c.IsA("BaseWeapon") ? "Arme" : "Objet";
+            string kind = T(c.IsA("BaseGrenade") ? "Grenade" : c.IsA("BaseWeapon") ? "Arme" : "Objet");
             list.Add(new(name, $"{Pretty(name)}  ·  {kind}"));
         }
         return [.. list.OrderBy(o => o.Label, StringComparer.CurrentCultureIgnoreCase)];
@@ -358,10 +358,10 @@ public static partial class ModCatalog
     {
         var g = r.Game;
         nint cls = g.ClassAddress(r.Choice);
-        if (cls == 0) return "Choisis d'abord un objet dans la liste";
+        if (cls == 0) return T("Choisis d'abord un objet dans la liste");
         nint made = Pack(g, cls);
-        if (made == 0) return "Le jeu a refusé de créer cet objet";
+        if (made == 0) return T("Le jeu a refusé de créer cet objet");
         g.Do(g.Inventory, "PutItemInHands", k => k.Set("Item", made).Set("bInstant", false).Set("bForce", true));
-        return $"{Pretty(r.Choice)} en main";
+        return T($"{Pretty(r.Choice)} en main");
     }
 }

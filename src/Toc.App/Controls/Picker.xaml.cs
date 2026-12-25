@@ -14,7 +14,7 @@ public partial class Picker : UserControl
 
     IReadOnlyList<Option> _all = [];
     /// <summary>Texte affiché quand la liste est vide.</summary>
-    public string EmptyText { get; set; } = "Liste disponible en mission";
+    public string EmptyText { get; set; } = T("Liste disponible en mission");
 
     public string Selected { get => (string)GetValue(SelectedProperty); set => SetValue(SelectedProperty, value); }
 
@@ -34,7 +34,7 @@ public partial class Picker : UserControl
     void Show()
     {
         var chosen = _all.FirstOrDefault(o => o.Id == Selected);
-        Label.Text = chosen?.Label ?? (_all.Count == 0 ? EmptyText : "Choisir…");
+        Label.Text = chosen?.Label ?? (_all.Count == 0 ? EmptyText : T("Choisir…"));
         Label.Foreground = chosen is null ? Ui.Muted : Ui.Paper;
         Open.IsEnabled = _all.Count > 0;
     }

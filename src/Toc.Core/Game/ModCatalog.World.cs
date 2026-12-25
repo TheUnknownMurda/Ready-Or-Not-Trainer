@@ -102,14 +102,14 @@ public static partial class ModCatalog
             Id = "hud", Section = Section.World, Kind = ModKind.Action, Name = "Cacher ou montrer l'interface du jeu", Keywords = "hud capture écran photo",
             Help = "Pour des captures d'écran propres.",
             Needs = Needs.Player,
-            Run = r => { r.Game.Do(r.Game.Me, "ToggleHUD"); return "Interface du jeu basculée"; },
+            Run = r => { r.Game.Do(r.Game.Me, "ToggleHUD"); return T("Interface du jeu basculée"); },
         };
         yield return new Mod
         {
             Id = "cleanbodies", Section = Section.World, Kind = ModKind.Action, Name = "Faire disparaître les corps", Keywords = "cadavres nettoyer performance",
             Help = "Retire les corps du niveau. Signale-les d'abord si tu veux les points.",
             Needs = InMission,
-            Run = r => { r.Game.Do(r.Game.Controller, "FlushDeadBodies"); return "Corps retirés"; },
+            Run = r => { r.Game.Do(r.Game.Controller, "FlushDeadBodies"); return T("Corps retirés"); },
         };
         yield return new Mod
         {
@@ -304,7 +304,7 @@ public static partial class ModCatalog
                 var g = r.Game;
                 var rows = Spawner.Rows(g).Where(x => x.IsSuspect).ToList();
                 var points = Spawner.Points(g, GameContext.PositionOf(g.Me), 1200);
-                if (rows.Count == 0 || points.Count == 0) return "Ce niveau ne permet pas d'ajouter des suspects";
+                if (rows.Count == 0 || points.Count == 0) return T("Ce niveau ne permet pas d'ajouter des suspects");
                 int n = points.Take(5).Count(p => !Spawner.Spawn(g, rows[Random.Shared.Next(rows.Count)], p).IsNull);
                 return Count(n, "Aucun suspect ajouté", "suspect ajouté", "suspects ajoutés");
             },

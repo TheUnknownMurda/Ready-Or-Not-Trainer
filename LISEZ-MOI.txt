@@ -13,6 +13,8 @@ DÉMARRER
      démarrage peut prendre une demi-minute, les suivants deux secondes.
   2. Lance le jeu, avant ou après, peu importe.
   3. Active tes mods. Ils agissent tout de suite et reviennent à la partie suivante.
+  TOC parle la langue de Windows : français, ou anglais pour les autres langues.
+  Pour en changer : Réglages, « Langue ».
 
 EN JEU
   Inser   menu rapide par-dessus le jeu (flèches, Entrée, Échap)
@@ -53,4 +55,5 @@ SI ÇA COINCE
 
 MODIFIER L'OUTIL
   Le code est dans src, les contrôles dans tests. publier.ps1 refabrique TOC.exe,
-  installer\build.ps1 refabrique l'installateur.
+  installer\build.ps1 refabrique l'installateur. Les textes sont écrits en français
+  dans le code, leur traduction anglaise est dans src\Toc.Core\Langues\en.json.

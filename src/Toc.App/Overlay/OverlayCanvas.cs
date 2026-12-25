@@ -89,7 +89,7 @@ public sealed class OverlayCanvas : FrameworkElement
                     var color = x.Trapped ? Ui.Trap : x.Locked && !open ? Ui.Accent : Ui.Paper;
                     d.DrawRoundedRectangle(Ui.Fade(Ui.Ink, 0.55), Ui.Pen(Ui.Fade(color, open ? 0.45 : 0.9), 1.6), new Rect(p.X - 5, p.Y - 8, 10, 16), 1, 1);
                     if (x.Locked && !open) Marks.Draw(d, Marks.Bar, null, Ui.Pen(color, 2), p, 0, 0.7);
-                    if (far < 1200) Say(d, x.Trapped ? "piégée" : x.Locked && !open ? "verrouillée" : "", new(p.X, p.Y + 11), color, 11);
+                    if (far < 1200) Say(d, T(x.Trapped ? "piégée" : x.Locked && !open ? "verrouillée" : ""), new(p.X, p.Y + 11), color, 11);
                 }
         if (_evidence.Enabled)
             foreach (var x in s.Evidence)
@@ -142,7 +142,7 @@ public sealed class OverlayCanvas : FrameworkElement
         if (!standing)
         {
             Marks.Person(d, p, new(x, top + h * 0.7), 0, 0.75);
-            if (_details.Enabled) Say(d, $"{p.Label}  {(lying ? "assommé" : p.Reported ? "signalé" : "à signaler")}", new(x, top + h * 0.7 + 9), color, 11);
+            if (_details.Enabled) Say(d, $"{p.Label}  {T(lying ? "assommé" : p.Reported ? "signalé" : "à signaler")}", new(x, top + h * 0.7 + 9), color, 11);
             return;
         }
         var box = new Rect(x - w / 2, top, w, h);
@@ -150,7 +150,7 @@ public sealed class OverlayCanvas : FrameworkElement
         Brackets(d, box, Ui.Pen(color, 2));
         if (!_details.Enabled) return;
         double foot = box.Bottom + 5;
-        string state = p.State == PersonState.Surrendered ? "  se rend" : "";
+        string state = p.State == PersonState.Surrendered ? "  " + T("se rend") : "";
         Say(d, p.Label + state, new(x, foot), color, 13);
         Say(d, p.Weapon.Length > 0 ? $"{p.Weapon}  {far / 100:0} m" : $"{far / 100:0} m", new(x, foot + 16), Ui.Paper, 11.5);
         // santé : barre à gauche du cadre
@@ -279,9 +279,13 @@ public sealed class OverlayCanvas : FrameworkElement
 
     // ---- menu rapide -----------------------------------------------------------------------------
 
+    /// <summary>Largeur du menu rapide et lignes réservées à l'aide du mod choisi.</summary>
+    public const double MenuWidth = 400;
+    public const int HelpLines = 3;
+
     void DrawMenu(DrawingContext d)
     {
-        const double x = 60, w = 400, row = 32, head = 58, foot = 88;
+        const double x = 60, w = MenuWidth, row = 32, head = 58, foot = 54 + 17 * HelpLines;
         var lines = _menu.Lines();
         int show = Math.Min(lines.Count, 14), first = Math.Clamp(_menu.Index - show / 2, 0, lines.Count - show);
         double h = head + show * row + foot, y = (_h - h) / 2;
@@ -312,7 +316,7 @@ public sealed class OverlayCanvas : FrameworkElement
         }
         double fy = y + h - foot;
         d.DrawLine(Ui.Pen(Ui.Line, 1), new(x + 20, fy + 8), new(x + w - 20, fy + 8));
-        d.Put(Text(_menu.Help, 12.5, Ui.Paper, wrap: w - 40), x + 20, fy + 17);
+        d.Put(Text(_menu.Help, 12.5, Ui.Paper, wrap: w - 40, lines: HelpLines), x + 20, fy + 17);
         d.Put(Text(_menu.Hint, 11.5, Ui.Muted), x + 20, y + h - 25);
     }
 }

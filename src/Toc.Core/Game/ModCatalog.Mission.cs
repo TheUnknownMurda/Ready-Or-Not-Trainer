@@ -17,7 +17,7 @@ public static partial class ModCatalog
         Run = r =>
         {
             var manager = r.Game.First("SWATManager");
-            return r.Game.Do(manager, function, args(r))?.Ok == true ? $"Ordre donné : {name.ToLowerInvariant()}" : "L'escouade ne répond pas";
+            return r.Game.Do(manager, function, args(r))?.Ok == true ? T($"Ordre donné : {Lang.Inside(T(name))}") : T("L'escouade ne répond pas");
         },
     };
 
@@ -122,10 +122,10 @@ public static partial class ModCatalog
             Run = r =>
             {
                 var l = Roster(r.Game);
-                if (l.Count == 0) return "Aucune campagne Commandant chargée";
+                if (l.Count == 0) return T("Aucune campagne Commandant chargée");
                 r.Game.Do(r.Game.Controller, "RosterInstantFinishStatus");
                 foreach (var c in l) c.Set("MissionsUntilReturn", 0);
-                return "Tous les officiers sont disponibles";
+                return T("Tous les officiers sont disponibles");
             },
         };
         yield return new Mod
@@ -188,26 +188,26 @@ public static partial class ModCatalog
                 return Count(locked.Count, "Aucune porte verrouillée", "porte déverrouillée", "portes déverrouillées");
             });
         yield return DoorAction("doors_open", "Ouvrir toutes les portes", "Déverrouille et ouvre tout le bâtiment.", "ouvrir",
-            (g, l) => { OpenDoor(g, l, true); return $"{l.Count} portes ouvertes"; });
+            (g, l) => { OpenDoor(g, l, true); return T($"{l.Count} portes ouvertes"); });
         yield return DoorAction("doors_close", "Fermer toutes les portes", "Referme tout le bâtiment.", "fermer",
-            (g, l) => { OpenDoor(g, l, false); return $"{l.Count} portes fermées"; });
+            (g, l) => { OpenDoor(g, l, false); return T($"{l.Count} portes fermées"); });
         yield return DoorAction("doors_lock", "Verrouiller toutes les portes", "Ferme tout et verrouille les portes qui ont une serrure. Sans suspect libre, le jeu les déverrouille aussitôt, sauf avec « Rester dans la mission ».", "bloquer enfermer",
             (g, l) =>
             {
                 g.DoAll(l, "CloseDoor_Debug");
                 g.DoAll(l, "LockDoor", (k, _) => k.Set("bLockSubDoor", true));
-                if (Free(g.Suspects()).Count == 0 && !g.Mode.GetBool("bMissionExfiltrated")) return "Plus aucun suspect libre : le jeu garde les portes déverrouillées";
+                if (Free(g.Suspects()).Count == 0 && !g.Mode.GetBool("bMissionExfiltrated")) return T("Plus aucun suspect libre : le jeu garde les portes déverrouillées");
                 int locked = l.Count(d => d.GetBool("bLocked"));
-                return locked == l.Count ? $"{locked} portes verrouillées" : $"{locked} portes verrouillées ; {l.Count - locked} sans serrure, seulement fermées";
+                return locked == l.Count ? T($"{locked} portes verrouillées") : T($"{locked} portes verrouillées ; {l.Count - locked} sans serrure, seulement fermées");
             });
         yield return DoorAction("doors_wedges", "Retirer toutes les cales", "Enlève les cales posées sous les portes.", "cale wedge",
-            (g, l) => { g.DoAll(l, "RemoveWedges"); return "Cales retirées"; });
+            (g, l) => { g.DoAll(l, "RemoveWedges"); return T("Cales retirées"); });
         yield return DoorAction("doors_reveal", "Révéler serrures et pièges à l'escouade", "Tes officiers savent quelles portes sont verrouillées ou piégées.", "scanner connaître",
             (g, l) =>
             {
                 g.DoAll(l, "SetDoorTrapKnowledge", (k, _) => k.Set("bSuspectTeam", false).Set("bKnowledge", true));
                 g.DoAll(l, "SetDoorLockKnowledge", (k, _) => k.Set("bSuspectTeam", false).Set("bKnowledge", true));
-                return "L'escouade connaît l'état de toutes les portes";
+                return T("L'escouade connaît l'état de toutes les portes");
             });
         yield return new Mod
         {
@@ -280,7 +280,7 @@ public static partial class ModCatalog
                 CollectEvidence(g);
                 g.DoAll(g.State.List("MissionObjectives").Where(o => o.Get<byte>("ObjectiveStatus") == 0), "ObjectiveCompleted");
                 g.Do(g.Mode, "MissionEnd", k => k.Set("bSuccess", true));
-                return "Mission réussie";
+                return T("Mission réussie");
             },
         };
         yield return new Mod
@@ -340,7 +340,7 @@ public static partial class ModCatalog
             Id = "station", Section = Section.Mission, Kind = ModKind.Action, Name = "Retourner au poste", Keywords = "station lobby quitter",
             Help = "Quitte la mission et revient au poste de police.",
             Needs = Needs.Mission | Needs.Host,
-            Run = r => r.Game.Do(r.Game.Mode, "ReturnToStation")?.Ok == true ? "Retour au poste" : "Retour impossible pour l'instant",
+            Run = r => r.Game.Do(r.Game.Mode, "ReturnToStation")?.Ok == true ? T("Retour au poste") : T("Retour impossible pour l'instant"),
         };
         yield return new Mod
         {
@@ -348,7 +348,7 @@ public static partial class ModCatalog
             Help = "Revient en jeu après être mort, sans relancer la mission.",
             Needs = Needs.Mission | Needs.Host,
             Run = r => r.Game.Do(r.Game.Mode, "RespawnPlayer", k => k.Set("Player", r.Game.Controller.Address).Set("bForceSpectator", false))?.Ok == true
-                ? "De retour en jeu" : "Réapparition impossible",
+                ? T("De retour en jeu") : T("Réapparition impossible"),
         };
     }
 

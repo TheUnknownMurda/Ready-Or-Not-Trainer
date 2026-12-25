@@ -43,12 +43,12 @@ public sealed class HotkeyBox : Button
     void Show()
     {
         bool set = Chord.Length > 0;
-        Content = _listening ? "Appuie sur une touche…" : set ? Chord : "Raccourci";
+        Content = _listening ? T("Appuie sur une touche…") : set ? KeyChord.Show(Chord) : T("Raccourci");
         Foreground = _listening ? Ui.Accent : set ? Ui.Paper : Ui.Muted;
         BorderBrush = _listening ? Ui.Accent : set ? Ui.LineStrong : Brushes.Transparent;
         Background = set || _listening ? Ui.Raised : Brushes.Transparent;
         Opacity = set || _listening || !Quiet ? 1 : 0.5;
-        ToolTip = _listening ? "Échap pour annuler, Suppr pour effacer" : set ? "Raccourci en jeu. Clique pour le changer." : "Choisir un raccourci utilisable en jeu";
+        ToolTip = T(_listening ? "Échap pour annuler, Suppr pour effacer" : set ? "Raccourci en jeu. Clique pour le changer." : "Choisir un raccourci utilisable en jeu");
     }
 
     void Take(int vk)

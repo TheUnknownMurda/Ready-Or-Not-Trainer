@@ -56,7 +56,7 @@ public partial class ModRow : UserControl
     {
         var fader = new Fader { Minimum = _mod.Min, Maximum = _mod.Max, Neutral = _mod.Neutral, Step = _mod.Step, Width = _compact ? 96 : 210 };
         fader.SetBinding(RangeBase.ValueProperty, new Binding(nameof(Mod.Value)) { Mode = BindingMode.TwoWay });
-        fader.ToolTip = "Double-clic pour revenir à la valeur du jeu";
+        fader.ToolTip = T("Double-clic pour revenir à la valeur du jeu");
         System.Windows.Automation.AutomationProperties.SetName(fader, _mod.Name);
         var value = new TextBlock { Width = _compact ? 48 : 62, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center, FontFamily = Ui.Head, FontSize = _compact ? 13 : 15 };
         value.SetBinding(TextBlock.TextProperty, new Binding(nameof(Mod.ValueText)));
@@ -65,7 +65,7 @@ public partial class ModRow : UserControl
 
     UIElement BuildAction()
     {
-        _button = new Button { Content = "Lancer", MinWidth = _compact ? 0 : 84, Padding = _compact ? new(10, 3, 10, 4) : new(14, 6, 14, 7) };
+        _button = new Button { Content = T("Lancer"), MinWidth = _compact ? 0 : 84, Padding = _compact ? new(10, 3, 10, 4) : new(14, 6, 14, 7) };
         System.Windows.Automation.AutomationProperties.SetName(_button, _mod.Name);
         _button.Click += async (_, _) =>
         {
@@ -106,7 +106,7 @@ public partial class ModRow : UserControl
         Title.Foreground = _mod.IsActive ? Ui.Accent : waiting && _mod.Kind == ModKind.Action ? Ui.Muted : Ui.Paper;
         string? why = _mod.Blocked;
         Frame.ToolTip = waiting && why is not null
-            ? _mod.Kind == ModKind.Action ? why : _mod.IsActive ? $"Armé. {why}" : $"{why} Tu peux déjà l'allumer : il s'activera tout seul."
+            ? _mod.Kind == ModKind.Action ? why : _mod.IsActive ? T($"Armé. {why}") : T($"{why} Tu peux déjà l'allumer : il s'activera tout seul.")
             : _compact ? _mod.Help : null;
     }
 }

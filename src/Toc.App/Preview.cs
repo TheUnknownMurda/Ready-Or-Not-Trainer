@@ -15,14 +15,17 @@ namespace Toc.App;
 
 /// <summary>
 /// « TOC.exe --apercu dossier » : enregistre chaque écran en image avec une partie inventée.
-/// Permet de contrôler l'interface sans lancer le jeu.
+/// Permet de contrôler l'interface sans lancer le jeu. La variable TOC_LANGUE (fr ou en) choisit la langue.
 /// </summary>
 static class Preview
 {
     public static async void Run(App app, string folder, string? photo)
     {
+        var missing = new HashSet<string>();
+        Lang.Asked = t => { if (!Lang.Translations.ContainsKey(t)) missing.Add(t); };
         try { await Shoot(folder, photo); }
         catch (Exception e) { File.WriteAllText(Path.Combine(folder, "erreur.txt"), e.ToString()); }
+        File.WriteAllLines(Path.Combine(folder, "sans-traduction.txt"), missing);
         app.Shutdown();
     }
 
@@ -44,10 +47,13 @@ static class Preview
 
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var times = new List<string>();
+        HashSet<string> words = [], cut = [];
         void Shot(string name)
         {
             long ready = clock.ElapsedMilliseconds;
             Save((FrameworkElement)window.Content, Path.Combine(folder, name + ".png"));
+            cut.UnionWith(Cut(window).Select(t => $"{name}\t{t}"));
+            foreach (string t in Words(window)) if (words.Add(t)) File.AppendAllText(Path.Combine(folder, "textes.txt"), $"{name}\t{t.Replace("\n", " ")}\n");
             times.Add($"{name}: prêt en {ready} ms, image en {clock.ElapsedMilliseconds - ready} ms");
             clock.Restart();
         }
@@ -63,7 +69,7 @@ static class Preview
         await PlanDrawing.Of(plan)!.Refresh();
         foreach (string id in new[] { "god", "ammo", "nostun", "esp_suspects", "esp_traps", "esp_details" }) session.Mods.Find(id)!.Enabled = true;
         session.Mods.Find("speed")?.Switch();
-        session.Say("Suspect 4 menotté");
+        session.Say(T($"{Who("Suspect 4")} menotté"));
         window.Open("map");
         session.Simulate(Link.Connected, snap, plan);
         await Settle();
@@ -91,13 +97,36 @@ static class Preview
             if (Find<ScrollViewer>((DependencyObject)((ContentControl)window.FindName("Host")).Content, self: true) is { Content: FrameworkElement all })
                 Save(all, Path.Combine(folder, $"20-{key}-entier.png"), 1);
         }
-        ((TextBox)window.FindName("SearchBox")).Text = "porte";
+        ((TextBox)window.FindName("SearchBox")).Text = Say("porte", "door");
         await Settle();
         Shot("30-recherche");
         window.Open("map");
         (window.Width, window.Height) = (980, 620);
         await Settle();
         Shot("31-petite-fenetre");
+
+        // changer de langue en cours de route, par le bouton des réglages : plus rien ne doit rester dans l'ancienne
+        (window.Width, window.Height) = (1240, 800);
+        string before = Lang.English ? "en" : "fr", after = Lang.English ? "fr" : "en";
+        window.Open("settings");
+        await Settle();
+        Press(after);
+        await Settle();
+        Shot("32-autre-langue");
+        var changed = new List<string>();
+        foreach (string key in new[] { "map", "missions", "operator", "arsenal", "people", "squad", "doors", "vision", "world", "difficulty", "paks", "saves", "settings" })
+        {
+            window.Open(key);
+            session.Simulate(Link.Connected, Raid(), plan);
+            await Settle();
+            changed.AddRange(Words(window).Select(t => $"{key}\t{t.Replace("\n", " ")}"));
+        }
+        File.WriteAllLines(Path.Combine(folder, "textes-apres-changement.txt"), changed.Distinct());
+        Press(before);
+        session.Simulate(Link.Connected, Raid(), plan);
+        await Settle();
+
+        void Press(string language) => All<Button>(window).First(b => language.Equals(b.Tag)).RaiseEvent(new(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
 
         // surcouche, sur une photo du jeu si on en donne une
         var menu = new QuickMenu(session);
@@ -111,8 +140,8 @@ static class Preview
         stage.Show();
         foreach (var m in session.Mods.All.Where(m => m.Section == Section.Vision && m.Kind == ModKind.Toggle)) m.Enabled = true;
         await Settle();
-        canvas.Toast("Suspect 4 menotté");
-        canvas.Toast("Mode dieu : activé");
+        canvas.Toast(T($"{Who("Suspect 4")} menotté"));
+        canvas.Toast(T($"{session.Mods.Find("god")!.Name} : {T("activé")}"));
         await Task.Delay(200);
         canvas.Frame();
         await Settle();
@@ -129,6 +158,8 @@ static class Preview
         Save(canvas, Path.Combine(folder, "42-menu-section.png"), 1.2, stage.Background);
         stage.Close();
         window.Close();
+        cut.UnionWith(CutInMenu(menu).Select(t => $"menu rapide\t{t}"));
+        File.WriteAllLines(Path.Combine(folder, "textes-coupes.txt"), cut);
         File.WriteAllLines(Path.Combine(folder, "temps.txt"), times);
     }
 
@@ -162,7 +193,7 @@ static class Preview
             int frames = 0;
             CompositionTarget.Rendering += (_, _) => frames++;
             await Task.Delay(900);
-            session.Say("Suspect 4 menotté");
+            session.Say(T($"{Who("Suspect 4")} menotté"));
             overlay.ToggleMenu();
             await Task.Delay(300);
             frames = 0;
@@ -225,12 +256,13 @@ static class Preview
             await Task.Delay(6000); // plan du niveau, liste des missions, copie des sauvegardes
             var s = session.Snapshot;
             report.Add($"{s.Scene} « {s.Title} » joué={s.Playing} hôte={s.IsHost} personnes={s.People.Count} portes={s.Doors.Count} preuves={s.Evidence.Count} pièges={s.Traps.Count}");
-            foreach (string key in new[] { "map", "missions", "operator", "squad" })
+            foreach (string key in new[] { "map", "missions", "operator", "squad", "saves" })
             {
                 window.Open(key);
                 await Settle();
                 await Task.Delay(400);
                 Save((FrameworkElement)window.Content, Path.Combine(folder, $"60-reel-{key}.png"));
+                report.AddRange(Cut(window).Select(t => $"coupé, page {key} : {t}"));
             }
             foreach (var m in session.Mods.All) if (mods.Contains(m.Id) || mods.Contains("esp") && m.Id.StartsWith("esp_") && m.Kind == ModKind.Toggle) m.Enabled = true;
             await Task.Delay(400);
@@ -313,6 +345,57 @@ static class Preview
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
     }
 
+    /// <summary>Tout ce qui est écrit à l'écran, dans les infobulles et pour les lecteurs d'écran.</summary>
+    static IEnumerable<string> Words(DependencyObject root)
+    {
+        if (root is TextBlock { Text.Length: > 0 } text) yield return text.Text;
+        if (root is FrameworkElement { ToolTip: string tip }) yield return tip;
+        if (root is TextBox { Tag: string hint }) yield return hint;
+        if (System.Windows.Automation.AutomationProperties.GetName(root) is { Length: > 0 } name) yield return name;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            foreach (string t in Words(VisualTreeHelper.GetChild(root, i))) yield return t;
+    }
+
+    /// <summary>Textes d'une fenêtre qui n'ont pas la place de s'afficher en entier.</summary>
+    static IEnumerable<string> Cut(DependencyObject root)
+    {
+        foreach (var t in All<TextBlock>(root).Where(t => t.IsVisible && t.Text.Length > 0))
+        {
+            var free = new TextBlock { Text = t.Text, FontFamily = t.FontFamily, FontSize = t.FontSize, FontWeight = t.FontWeight, TextWrapping = t.TextWrapping };
+            TextOptions.SetTextFormattingMode(free, TextOptions.GetTextFormattingMode(t));
+            free.Measure(new(t.TextWrapping == TextWrapping.NoWrap ? double.PositiveInfinity : t.ActualWidth + 0.5, double.PositiveInfinity));
+            if (free.DesiredSize.Width > t.ActualWidth + 1 || free.DesiredSize.Height > t.ActualHeight + 1 || System.Windows.Controls.Primitives.LayoutInformation.GetLayoutClip(t) is not null)
+                yield return $"{t.Text} ({t.ActualWidth:0}x{t.ActualHeight:0} au lieu de {free.DesiredSize.Width:0}x{free.DesiredSize.Height:0})";
+        }
+    }
+
+    /// <summary>Même contrôle dans chaque page du menu rapide, dessiné sans mise en page automatique.</summary>
+    static IEnumerable<string> CutInMenu(QuickMenu menu)
+    {
+        const double w = OverlayCanvas.MenuWidth;
+        for (int page = 0; page <= Enum.GetValues<Section>().Length; page++)
+        {
+            menu.Open();
+            while (menu.Index != page) menu.Key(0x28);
+            menu.Key(0x0D);
+            var lines = menu.Lines();
+            foreach (var line in lines)
+                if (Ui.Text(line.Text, 14.5, Ui.Paper, 1).Width > w - 60 - Ui.Text(line.Value, 13, Ui.Paper, 1).Width) yield return line.Text;
+            for (int i = 0; i < lines.Count; i++, menu.Key(0x28))
+            {
+                if (Ui.Text(menu.Help, 12.5, Ui.Paper, 1, wrap: w - 40, lines: 99).Height > Ui.Text(menu.Help, 12.5, Ui.Paper, 1, wrap: w - 40, lines: OverlayCanvas.HelpLines).Height) yield return menu.Help;
+                if (Ui.Text(menu.Hint, 11.5, Ui.Paper, 1).Width > w - 40) yield return menu.Hint;
+            }
+        }
+    }
+
+    static IEnumerable<T> All<T>(DependencyObject root) where T : DependencyObject
+    {
+        if (root is T me) yield return me;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            foreach (var t in All<T>(VisualTreeHelper.GetChild(root, i))) yield return t;
+    }
+
     static T? Find<T>(DependencyObject root, bool self = false) where T : DependencyObject
     {
         if (self && root is T me) return me;
@@ -342,6 +425,10 @@ static class Preview
     }
 
     // ---- partie inventée -----------------------------------------------------------------
+
+    static string Say(string french, string english) => Lang.English ? english : french;
+    /// <summary>« Civil 3 » dans la langue choisie.</summary>
+    static string Who(string label) => label.Split(' ') is [var word, var n] ? $"{T(word)} {n}" : T(label);
 
     static readonly (int X0, int Y0, int X1, int Y1)[] Ground =
     [
@@ -381,7 +468,7 @@ static class Preview
     static WorldSnapshot Raid()
     {
         Person P(int id, CharacterKind k, string label, double x, double y, double yaw, string weapon = "", PersonState state = PersonState.Free, double health = 1, bool alert = false, double z = 0, bool reported = false) =>
-            new(id, k, label, weapon, At(x, y, z + 90), yaw, 90, 36, health, state, alert, reported);
+            new(id, k, Who(label), weapon, At(x, y, z + 90), yaw, 90, 36, health, state, alert, reported);
         DoorInfo D(int id, double x, double y, double yaw, bool locked = false, double open = 0, bool trapped = false, bool broken = false) => new(id, At(x, y), yaw, open, locked, broken, trapped);
         const CharacterKind S = CharacterKind.Suspect, C = CharacterKind.Civilian, Q = CharacterKind.Squad;
         var me = P(1, CharacterKind.Player, "Toi", 19.5, 41, 8, "SR-16");
@@ -403,9 +490,9 @@ static class Preview
                 D(0x3007, 43, 21.5, 0, broken: true), D(0x3008, 60, 21.5, 0, locked: true, trapped: true), D(0x3009, 13.5, 44.5, 0, open: -90), D(0x300A, 51.5, 33, 90), D(0x300B, 34.5, 35, 90), D(0x300C, 69, 8, 90, locked: true),
                 D(0x300D, 15, 15, 0) with { Position = At(15, 15, 330) }, D(0x300E, 37, 21, 0) with { Position = At(37, 21, 330) },
             ],
-            Traps = [new(0x5001, At(9, 14.4, 100), "Flashbang", true), new(0x5002, At(60, 22.4, 100), "Explosif", true)],
-            Evidence = [new(0x6001, At(23.5, 21, 5), "AK-47", true), new(0x6002, At(32, 12, 80), "Téléphone", false), new(0x6003, At(18.6, 25, 5), "Taurus Judge", true)],
-            Objectives = [new("Maîtriser tous les suspects", 0), new("Mettre tous les civils en sécurité", 0), new("Arrêter le gérant du garage", 1)],
+            Traps = [new(0x5001, At(9, 14.4, 100), T("Flashbang"), true), new(0x5002, At(60, 22.4, 100), T("Explosif"), true)],
+            Evidence = [new(0x6001, At(23.5, 21, 5), "AK-47", true), new(0x6002, At(32, 12, 80), Say("Téléphone", "Phone"), false), new(0x6003, At(18.6, 25, 5), "Taurus Judge", true)],
+            Objectives = [new(Say("Maîtriser tous les suspects", "Bring order to chaos"), 0), new(Say("Mettre tous les civils en sécurité", "Rescue all of the civilians"), 0), new(Say("Arrêter le gérant du garage", "Arrest the garage manager"), 1)],
         };
     }
 }

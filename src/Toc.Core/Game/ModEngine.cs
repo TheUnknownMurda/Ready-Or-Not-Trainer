@@ -28,17 +28,17 @@ public sealed class ModEngine
 
     public static bool Allowed(Mod m, GameContext g) => Blocker(m, g) is null;
 
-    /// <summary>Pourquoi un mod ne peut pas agir maintenant (null s'il le peut).</summary>
+    /// <summary>Pourquoi un mod ne peut pas agir maintenant (null s'il le peut), en français : Mod.Blocked le traduit.</summary>
     public static string? Blocker(Mod m, GameContext? g) => g is null ? Blocker(m, Scene.None, false, false) : Blocker(m, g.Scene, g.IsHost, g.HasPlayer);
 
     static string? Blocker(Mod m, Scene scene, bool host, bool player)
     {
-        if (scene == Scene.None) return "Le jeu n'est pas lancé.";
-        if (scene == Scene.Loading) return "Le jeu charge un niveau.";
-        if (m.Needs.HasFlag(Needs.Mission) && scene != Scene.Mission) return "Disponible en mission.";
-        if (scene == Scene.Menu && (m.Needs & (Needs.Host | Needs.Player)) != 0) return "Disponible en partie.";
-        if (m.Needs.HasFlag(Needs.Host) && !host) return "Réservé au solo ou à l'hôte de la partie.";
-        if (m.Needs.HasFlag(Needs.Player) && !player) return "Ton personnage n'est pas encore en jeu.";
+        if (scene == Scene.None) return N("Le jeu n'est pas lancé.");
+        if (scene == Scene.Loading) return N("Le jeu charge un niveau.");
+        if (m.Needs.HasFlag(Needs.Mission) && scene != Scene.Mission) return N("Disponible en mission.");
+        if (scene == Scene.Menu && (m.Needs & (Needs.Host | Needs.Player)) != 0) return N("Disponible en partie.");
+        if (m.Needs.HasFlag(Needs.Host) && !host) return N("Réservé au solo ou à l'hôte de la partie.");
+        if (m.Needs.HasFlag(Needs.Player) && !player) return N("Ton personnage n'est pas encore en jeu.");
         return null;
     }
 
@@ -94,7 +94,7 @@ public sealed class ModEngine
             if (m.Tick is null || nowMs < m.NextTick) continue;
             m.NextTick = nowMs + m.IntervalMs;
             try { m.Tick(m.State); }
-            catch (Exception e) { g.Log($"{m.Name} : {e.Message}"); }
+            catch (Exception e) { g.Log(T($"{m.Name} : {e.Message}")); }
         }
     }
 
@@ -107,7 +107,7 @@ public sealed class ModEngine
             m.Off?.Invoke(m.State);
             m.State.Patches.Restore(g.Ue);
         }
-        catch (Exception e) { g.Log($"{m.Name} : {e.Message}"); }
+        catch (Exception e) { g.Log(T($"{m.Name} : {e.Message}")); }
         m.State.Memo.Clear();
     }
 
@@ -121,13 +121,13 @@ public sealed class ModEngine
     /// <summary>Exécute une action et retourne le message à afficher.</summary>
     public string Run(Mod m, GameContext g)
     {
-        if (Blocker(m, g) is { } why) return why;
+        if (Blocker(m, g) is { } why) return T(why);
         m.State.Game = g;
         try { return m.Run?.Invoke(m.State) ?? m.Name; }
         catch (Exception e)
         {
-            g.Log($"{m.Name} : {e.Message}");
-            return $"{m.Name} : échec";
+            g.Log(T($"{m.Name} : {e.Message}"));
+            return T($"{m.Name} : échec");
         }
     }
 }

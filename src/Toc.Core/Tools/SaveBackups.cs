@@ -3,6 +3,7 @@ using Toc.Core.Memory;
 
 namespace Toc.Core.Tools;
 
+/// <param name="Label">Vient du nom du dossier, donc toujours en français pour les copies faites par l'outil.</param>
 public sealed record SaveBackup(string Folder, DateTime When, string Label, int Files, long Size);
 
 /// <summary>Copies de sécurité des sauvegardes du jeu (campagne Commandant, progression, équipements).</summary>
@@ -27,14 +28,14 @@ public sealed class SaveBackups(string folder, string? saves = null)
             string name = Path.GetFileName(dir);
             if (name.Length < Stamp.Length || !DateTime.TryParseExact(name[..Stamp.Length], Stamp, CultureInfo.InvariantCulture, DateTimeStyles.None, out var when)) continue;
             var files = new DirectoryInfo(dir).GetFiles("*", SearchOption.AllDirectories);
-            res.Add(new(dir, when, name.Length > Stamp.Length + 1 ? name[(Stamp.Length + 1)..] : "Copie manuelle", files.Length, files.Sum(f => f.Length)));
+            res.Add(new(dir, when, name.Length > Stamp.Length + 1 ? name[(Stamp.Length + 1)..] : N("Copie manuelle"), files.Length, files.Sum(f => f.Length)));
         }
         return [.. res.OrderByDescending(b => b.When)];
     }
 
     public SaveBackup Create(string label = "")
     {
-        if (!Directory.Exists(_saves)) throw new IOException("Le jeu n'a encore aucune sauvegarde sur ce PC.");
+        if (!Directory.Exists(_saves)) throw new IOException(T("Le jeu n'a encore aucune sauvegarde sur ce PC."));
         string name = DateTime.Now.ToString(Stamp, CultureInfo.InvariantCulture) + (label.Length > 0 ? " " + label : "");
         string to = Path.Combine(folder, name);
         Copy(_saves, to);
@@ -63,8 +64,8 @@ public sealed class SaveBackups(string folder, string? saves = null)
     /// <summary>Remet une copie en place, après avoir mis de côté les sauvegardes actuelles.</summary>
     public void Restore(SaveBackup backup)
     {
-        if (GameProcess.FindProcess() is not null) throw new IOException("Ferme d'abord le jeu : il réécrirait ses sauvegardes par-dessus.");
-        if (Directory.Exists(_saves)) Create("Avant restauration");
+        if (GameProcess.FindProcess() is not null) throw new IOException(T("Ferme d'abord le jeu : il réécrirait ses sauvegardes par-dessus."));
+        if (Directory.Exists(_saves)) Create(N("Avant restauration"));
         Copy(backup.Folder, _saves);
     }
 

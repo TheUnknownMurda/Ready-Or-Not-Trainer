@@ -33,7 +33,7 @@ public sealed class MissionLauncher
 
     /// <summary>Liste minimale, affichée avant la première connexion au jeu.</summary>
     public static IReadOnlyList<MissionInfo> Defaults { get; } =
-        [.. Base.Select(b => new MissionInfo(b.Id, Url(b.Id), b.Title, b.Place, "Suspects barricadés", "Los Sueños", 1, true))];
+        [.. Base.Select(b => new MissionInfo(b.Id, Url(b.Id), b.Title, b.Place, N("Suspects barricadés"), "Los Sueños", 1, true))];
 
     static string Url(string id, string mode = "BarricadedSuspects") => $"RoN_{id}_{mode}_Core";
 
@@ -101,9 +101,9 @@ public sealed class MissionLauncher
         if (known.Id is null && title.Length == 0) return []; // niveau sans fiche : pas une mission jouable
         title = known.Id is not null && (title.Length == 0 || title.Equals(known.Title, StringComparison.OrdinalIgnoreCase)) ? known.Title : Readable(title);
         if (place.Length == 0) place = known.Place ?? "";
-        var res = new List<MissionInfo> { new(id, Url(id), title, place, "Suspects barricadés", campaign, dlc, owned) };
+        var res = new List<MissionInfo> { new(id, Url(id), title, place, N("Suspects barricadés"), campaign, dlc, owned) };
         if (id.Equals("FastFood", StringComparison.OrdinalIgnoreCase))
-            res.Add(new(id, Url(id, "ActiveShooter"), title, place, "Tireur actif", campaign, dlc, owned));
+            res.Add(new(id, Url(id, "ActiveShooter"), title, place, N("Tireur actif"), campaign, dlc, owned));
         return res;
     }
 
@@ -156,9 +156,9 @@ public sealed class MissionLauncher
     /// <summary>Étape en cours, pour l'affichage.</summary>
     public string Status => _step switch
     {
-        Step.ToStation when _viaStation => "Ouverture du poste de police…",
-        Step.ToStation or Step.Travel or Step.Arriving => $"Chargement : {_name}…",
-        Step.Ready => "Préparation de l'équipe…",
+        Step.ToStation when _viaStation => T("Ouverture du poste de police…"),
+        Step.ToStation or Step.Travel or Step.Arriving => T($"Chargement : {_name}…"),
+        Step.Ready => T("Préparation de l'équipe…"),
         _ => "",
     };
 
@@ -189,7 +189,7 @@ public sealed class MissionLauncher
                     g.Do(g.Mode, "GoToLobby", k => k.Set("bOnlineMode", false).Set("bFriendsOnly", false).Set("bMissionBuilder", false));
                     return;
                 }
-                if (!g.IsHost) { Fail(g, "Seul l'hôte peut lancer une mission."); return; }
+                if (!g.IsHost) { Fail(g, T("Seul l'hôte peut lancer une mission.")); return; }
                 if (!g.HasPlayer && waited < 20000) return;
                 Go(Step.Travel);
                 break;
@@ -201,10 +201,10 @@ public sealed class MissionLauncher
             case Step.Arriving:
                 if (g.Generation != _from && g.Scene == Scene.Mission)
                 {
-                    g.Log($"Mission chargée : {_name}");
+                    g.Log(T($"Mission chargée : {_name}"));
                     if (_auto) Go(Step.Ready); else _step = Step.Idle;
                 }
-                else if (waited > 90000) Fail(g, "La mission n'a pas démarré.");
+                else if (waited > 90000) Fail(g, T("La mission n'a pas démarré."));
                 break;
             case Step.Ready:
                 if (g.Playing) _step = Step.Idle;
@@ -227,5 +227,5 @@ public sealed class MissionLauncher
 
     /// <summary>Recommence la mission en cours en gardant son mode (partie rapide ou Commandant).</summary>
     public static string Reload(GameContext g) =>
-        g.Do(g.Mode, "RestartGame")?.Ok == true ? "La mission recommence" : "Impossible de recommencer pour l'instant";
+        g.Do(g.Mode, "RestartGame")?.Ok == true ? T("La mission recommence") : T("Impossible de recommencer pour l'instant");
 }

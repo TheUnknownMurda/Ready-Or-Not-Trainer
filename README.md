@@ -2,13 +2,14 @@
 
 TOC is a trainer and mod tool for **Ready or Not** on Windows. It runs next to the game in its own window, with 118 mods, a live map of the mission and a quick menu you can open in game.
 
-![The live map during a mission](docs/images/map.png)
+![The live map with a suspect selected](docs/images/map.png)
+*The live map with a suspect selected, on a sample building.*
 
 **[Download the installer](https://github.com/TheUnknownMurda/Ready-Or-Not-Trainer/releases/latest)** (Windows 10 or 11, 64-bit, Steam version of the game)
 
 Tested in real missions with the game update of December 23, 2026 (Steam build 27084019).
 
-> The interface is in French. The installer follows the language of Windows (French or English).
+> TOC speaks English and French. It follows the language of Windows, and you can change it in **Settings**. Mission, objective and weapon names come from the game, in the language of the game.
 
 ## Install
 
@@ -24,18 +25,18 @@ To update, run the new installer over the old version. Your settings are kept.
 
 | Page | Mods |
 | --- | --- |
-| **Map** (Carte) | The building draws itself, floor by floor, with suspects, civilians, officers, doors, traps and evidence. Click anything to act on it: arrest, knock out, open, unlock, disarm, go there, send the squad. |
+| **Map** | The building draws itself, floor by floor, with suspects, civilians, officers, doors, traps and evidence. Click anything to act on it: cuff, knock out, open, unlock, disarm, go there, send the squad. |
 | **Missions** | Start any mission in any mode. For the current one: complete objectives, collect evidence, report everything, finish, no time limit, respawn, restart, return to the station. |
-| **Operator** (Opérateur) | Invincible, heal, immune to stun and gas, unseen by the AI, speed, fly through walls, jump, gravity, character size, teleport, third person, night vision, knock-out rifle butt. |
-| **Weapons** (Arsenal) | Infinite ammo and gear, no recoil, no spread, damage, fire rate, full auto, armor-piercing rounds, reload and aim speed, instant weapon swap, instant arrest, receive any weapon loaded in the level. |
-| **People** (Suspects et civils) | Force surrender, freeze, slow down, resize, spawn, arrest, knock out, disarm, weaken, gather, go to the next one left. |
-| **Squad** (Escouade) | Invincible officers, infinite ammo, heal, bring here, speed, orders, and Commander mode tools for stress, availability and traits. |
-| **Doors** (Portes et pièges) | Open, close, lock or unlock every door, remove wedges, disarm traps once or automatically. |
-| **World** (Monde et image) | Time speed, bullet time, pause, brighter nights, no fog, sharper picture, frame limit, render scale, hide the HUD, mute the music. |
+| **Operator** | God mode, heal, immunity to stuns and gas, invisible to the AI, speed, fly through walls, jump, gravity, character size, teleport, third-person view, night vision, knockout melee. |
+| **Arsenal** | Infinite ammo and gear, no recoil, perfect accuracy, damage, fire rate, full auto, armor-piercing bullets, reload and aiming speed, instant weapon swap, instant cuffing, get any weapon loaded in the level. |
+| **Suspects and civilians** | Force surrender, freeze, slow down, resize, spawn, cuff, knock out, disarm, weaken, gather, go to the next one left. |
+| **Squad** | Invincible officers, infinite ammo, heal, bring here, speed, orders, and Commander mode tools for stress, availability and traits. |
+| **Doors and traps** | Open, close, lock or unlock every door, remove wedges, disarm traps once or automatically. |
+| **World and image** | Time speed, slow motion for the others, pause, brighter nights, no fog, sharpness, frame rate limit, render scale, hide the HUD, mute the music. |
 | **Vision** | Boxes around people, traps, evidence and doors through walls, radar, warning when a suspect spots you, center dot. |
-| **Difficulty** (Difficulté) | Damage, fire rate, health, sight and hearing of suspects, their will to surrender, extra suspects. |
-| **Saves** (Sauvegardes) | Copy and restore your progress. TOC also makes a copy by itself each time it finds the game. |
-| **Game mods** (Mods du jeu) | Install, turn off and remove `.pak` mods. |
+| **Difficulty** | Damage, fire rate, toughness, sight and hearing of suspects, their will to surrender, extra suspects. |
+| **Saves** | Copy and restore your progress. TOC also makes a copy by itself each time it finds the game. |
+| **Game mods** | Install, turn off and remove `.pak` mods. |
 
 ![The operator page](docs/images/operator.png)
 
@@ -46,18 +47,19 @@ To update, run the new installer over the old version. Your settings are kept.
 | `Insert` | Open the quick menu over the game (arrows, Enter, Esc) |
 | `End` | Turn off every mod at once |
 
-Click **Raccourci** next to a mod to give it a key of its own.
+Click **Shortcut** next to a mod to give it a key of its own.
 
 The boxes, the radar and the quick menu need the game to run in **borderless** window mode (Video options).
 
 ![Boxes through walls and the radar, in a mission](docs/images/overlay.jpg)
+*Boxes through walls and the radar in a real mission, with the French interface.*
 
 ## Good to know
 
 - **Solo or host only.** Gameplay mods are blocked when you join someone else's game.
-- **Steam achievements are blocked while TOC is open**, because an achievement cannot be taken back. Keep TOC open until the mission is over. To earn achievements, play without TOC or turn off "Protéger mes succès Steam" in the settings.
-- **A mission finished with mods is saved like any other.** Turn on "Rester dans la mission" to stop missions from ending, or restore a copy from the Saves page with the game closed.
-- **No game file is changed**, except the `.pak` mods you install yourself from the "Mods du jeu" page. Close TOC and the game is back to normal.
+- **Steam achievements are blocked while TOC is open**, because an achievement cannot be taken back. Keep TOC open until the mission is over. To earn achievements, play without TOC or turn off "Protect my Steam achievements" in the settings.
+- **A mission finished with mods is saved like any other.** Turn on "Stay in the mission" to stop missions from ending, or restore a copy from the Saves page with the game closed.
+- **No game file is changed**, except the `.pak` mods you install yourself from the "Game mods" page. Close TOC and the game is back to normal.
 - **After a game update**, some mods may stop working until TOC is updated. The log at the bottom right lists what failed.
 - TOC sends nothing over the network.
 
@@ -86,6 +88,8 @@ powershell -ExecutionPolicy Bypass -File installer/build.ps1   # build dist/Read
 | `installer` | The installer and its build script |
 
 Mods find classes, functions and fields by name at run time instead of using fixed addresses, so most of them should survive game updates.
+
+Texts are written in French in the code. Their English version is in `src/Toc.Core/Langues/en.json`, and the checks fail if one is missing.
 
 ## Disclaimer
 

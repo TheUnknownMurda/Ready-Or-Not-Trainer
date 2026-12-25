@@ -30,7 +30,7 @@ public sealed class ModsPage : ScrollViewer
         _list.Children.Add(new TextBlock { Text = intro, Style = Note, FontSize = 13.5, Margin = new(0, 4, 0, 0) });
 
         _bannerText = new TextBlock { FontSize = 13.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-        _bannerButton = new Button { Content = "Lancer Ready or Not", Margin = new(16, 0, 0, 0) };
+        _bannerButton = new Button { Content = T("Lancer Ready or Not"), Margin = new(16, 0, 0, 0) };
         _bannerButton.Click += (_, _) => GameInstall.Launch();
         DockPanel.SetDock(_bannerButton, Dock.Right);
         _banner = new Border
@@ -54,7 +54,7 @@ public sealed class ModsPage : ScrollViewer
             _list.Children.Add(row);
         }
         if (_rows.Count == 0)
-            _list.Children.Add(new TextBlock { Text = "Aucun mod ne correspond. Essaie un mot plus court, par exemple « balles », « porte » ou « temps ».", Style = Note, FontSize = 13.5, Margin = new(0, 26, 0, 0) });
+            _list.Children.Add(new TextBlock { Text = T("Aucun mod ne correspond. Essaie un mot plus court, par exemple « balles », « porte » ou « temps »."), Style = Note, FontSize = 13.5, Margin = new(0, 26, 0, 0) });
         Refresh();
     }
 
@@ -68,10 +68,10 @@ public sealed class ModsPage : ScrollViewer
     {
         (string? text, bool launch) = _session.Link switch
         {
-            Link.NoGame => ("Le jeu n'est pas lancé. Prépare tes mods : ils s'activeront dès que la partie commence.", true),
-            Link.Starting => ("Ready or Not démarre, connexion dans un instant.", false),
-            Link.Denied => ("Windows bloque l'accès au jeu. Relance TOC en administrateur depuis la carte.", false),
-            _ when _session.Snapshot is { Scene: Scene.Mission or Scene.Station, IsHost: false } => ("Tu es invité dans la partie d'un autre joueur : seuls l'image et les repères à l'écran sont disponibles.", false),
+            Link.NoGame => (T("Le jeu n'est pas lancé. Prépare tes mods : ils s'activeront dès que la partie commence."), true),
+            Link.Starting => (T("Ready or Not démarre, connexion dans un instant."), false),
+            Link.Denied => (T("Windows bloque l'accès au jeu. Relance TOC en administrateur depuis la carte."), false),
+            _ when _session.Snapshot is { Scene: Scene.Mission or Scene.Station, IsHost: false } => (T("Tu es invité dans la partie d'un autre joueur : seuls l'image et les repères à l'écran sont disponibles."), false),
             _ => (null, false),
         };
         _banner.Visibility = text is null ? Visibility.Collapsed : Visibility.Visible;
@@ -81,7 +81,7 @@ public sealed class ModsPage : ScrollViewer
 
     public void FillOptions() { foreach (var r in _rows) r.FillOptions(); }
 
-    public static string SectionName(Section s) => s switch
+    public static string SectionName(Section s) => T(s switch
     {
         Section.Operator => "Opérateur",
         Section.Arsenal => "Arsenal",
@@ -92,9 +92,9 @@ public sealed class ModsPage : ScrollViewer
         Section.Vision => "Vision",
         Section.World => "Monde et image",
         _ => "Difficulté",
-    };
+    });
 
-    public static string SectionIntro(Section s) => s switch
+    public static string SectionIntro(Section s) => T(s switch
     {
         Section.Operator => "Tout ce qui touche à ton personnage.",
         Section.Arsenal => "Tes armes, tes munitions et ton équipement.",
@@ -105,7 +105,7 @@ public sealed class ModsPage : ScrollViewer
         Section.Vision => "Des repères dessinés par-dessus le jeu. Ils demandent un affichage en plein écran fenêtré.",
         Section.World => "Le temps qui passe, l'image et le confort.",
         _ => "Règle les suspects comme tu veux, sans toucher à la difficulté du jeu.",
-    };
+    });
 
     /// <summary>Recherche par débuts de mots, sans tenir compte des accents ; à défaut, n'importe où dans le texte.</summary>
     public static List<Mod> Search(IEnumerable<Mod> mods, string text)

@@ -1,9 +1,20 @@
 // Contrôle de tout ce qui ne demande pas le jeu : dotnet run --project tests/Toc.Tests
 using System.IO.Compression;
+using Toc.Core;
 using Toc.Core.Game;
 using Toc.Core.Tools;
 using Toc.Core.Unreal;
 
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+string source = AppContext.BaseDirectory;
+while (!Directory.Exists(Path.Combine(source, "src", "Toc.Core"))) source = Path.GetDirectoryName(source)!;
+var written = Texts.Read(source);
+if (args is ["--textes"]) // les textes qui n'ont pas encore de traduction, à ajouter dans Langues/en.json
+{
+    var plain = new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    foreach (string t in Texts.Needed(written).Where(t => !Lang.Translations.ContainsKey(t))) Console.WriteLine($"  {System.Text.Json.JsonSerializer.Serialize(t, plain)}: \"\",");
+    return 0;
+}
 if (args is ["--liste"]) // la liste des mods, pour la documentation
 {
     foreach (var m in ModCatalog.Build()) Console.WriteLine($"{m.Section}\t{m.Id}\t{m.Kind}\t{m.Name}\t{m.Help}");
@@ -278,6 +289,52 @@ Same("octet « prêt » retrouvé dans le code", AchievementGuard.ReadyOffset(bo
 body[11] = 2;
 Same("autre valeur écrite : ignorée", AchievementGuard.ReadyOffset(body), 0);
 Same("code sans cette écriture", AchievementGuard.ReadyOffset([0xC3, 0xCC, 0xCC]), 0);
+
+// ---- traduction anglaise --------------------------------------------------------------------------------------------------
+var texts = Lang.Translations;
+var needed = Texts.Needed(written);
+Check("textes trouvés dans le code", needed.Count > 700, $"{needed.Count}");
+foreach (string t in needed) Check($"traduit : {t}", texts.ContainsKey(t));
+foreach (string t in texts.Keys.Except(needed)) Check($"traduction qui ne sert plus : {t}", false);
+using (var table = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(source, "src", "Toc.Core", "Langues", "en.json"))))
+    Same("aucun texte traduit deux fois", table.RootElement.EnumerateObject().Count(), texts.Count);
+foreach (var (fr, en) in texts)
+{
+    Same($"mêmes valeurs : {fr}", Texts.Values(en), Texts.Values(fr));
+    Check($"en anglais : {en}", en.Trim().Length > 0 && !Texts.French().IsMatch(en));
+    Check($"même ponctuation : {en}", ".…?".All(c => fr.EndsWith(c) == en.EndsWith(c)) && !en.Contains(" :") && !en.Contains('—'));
+}
+// un texte français écrit sans T(…) resterait en français ; Unreal et Memory n'écrivent que pour le développeur
+foreach (var t in written.Where(t => !t.Shown && Texts.French().IsMatch(t.Key) && !t.File.Contains("Unreal") && !t.File.Contains("Memory") && !t.File.EndsWith("Preview.cs")
+    && t.Key is not ("échange" or "Français") && !t.Key.StartsWith("Pavé")))
+    Check($"passe par T(…) : {t.File}:{t.Line} {t.Key}", !t.File.EndsWith(".xaml") && texts.Keys.Any(k => k.Contains(t.Key)));
+
+int changes = 0;
+void Changed() => changes++;
+Lang.Changed += Changed;
+Lang.Use("en");
+Lang.Use("en");
+Same("langue : un seul signal par changement", changes, 1);
+Same("anglais : texte", Lang.T("Fermer"), "Close");
+Same("anglais : phrase avec valeurs", Lang.T($"{2} mods pour « {"door"} »"), "2 mods for “door”");
+Same("anglais : accolades", Lang.T($"{{x}} {1}"), "{x} 1");
+Same("anglais : date", Lang.T($"{new DateTime(2026, 12, 24, 9, 5, 0):dddd d MMMM yyyy, HH:mm}"), "Thursday, December 24, 2026, 09:05");
+Same("anglais : texte inconnu laissé tel quel", Lang.T("4U Gas Station"), "4U Gas Station");
+Same("anglais : touches", KeyChord.Show("Ctrl+Maj+Inser"), "Ctrl+Shift+Insert");
+Same("anglais : pavé numérique", KeyChord.Show("Pavé 7"), "Num 7");
+Same("anglais : touches gardées en français", KeyChord.Parse("Ctrl+Maj+Inser")!.Value.ToString(), "Ctrl+Maj+Inser");
+var english = new ModEngine(ModCatalog.Build());
+Same("anglais : noms uniques", english.All.Select(m => m.Name).Distinct().Count(), english.All.Count);
+foreach (var m in english.All)
+    Check($"{m.Id} : aide en anglais", m.Help.EndsWith('.') && (char.IsUpper(m.Help[0]) || char.IsDigit(m.Help[0])) && m.Blocked == "The game is not running.", m.Help);
+english.Find("speed")!.Value = 1.5;
+Same("anglais : valeur", english.Find("speed")!.ValueText, "×1.5");
+Lang.Use("fr");
+Same("français : valeur", english.Find("speed")!.ValueText, "×1,5");
+Same("français : nom", english.Find("god")!.Name, "Invincible");
+Same("français : phrase avec valeurs", Lang.T($"{2} mods pour « {"porte"} »"), "2 mods pour « porte »");
+Same("français : touches", KeyChord.Show("Ctrl+Maj+Inser"), "Ctrl+Maj+Inser");
+Lang.Changed -= Changed;
 
 Directory.Delete(root, true);
 Console.WriteLine($"{ok} contrôles réussis, {bad} échecs, {engine.All.Count} mods");

@@ -241,7 +241,7 @@ public sealed class GameContext(UeRuntime ue, GameGate gate)
         try { args?.Invoke(c); }
         catch (ArgumentException e)
         {
-            Log($"{function} : {e.Message}");
+            Log(T($"{function} : {e.Message}"));
             return null;
         }
         return c;
@@ -266,7 +266,7 @@ public sealed class GameContext(UeRuntime ue, GameGate gate)
             if (c.Ok) ok++;
             else if (c.Status == CallStatus.Timeout) Late = Environment.TickCount64;
             else if (c.Status == CallStatus.Faulted && _banned.Add(c.Function.Name))
-                Log($"{c.Function.Name} a échoué dans le jeu : fonction bloquée jusqu'au prochain démarrage.");
+                Log(T($"{c.Function.Name} a échoué dans le jeu : fonction bloquée jusqu'au prochain démarrage."));
         }
         return ok;
     }

@@ -31,14 +31,15 @@ public sealed class Mod : INotifyPropertyChanged
 {
     public required string Id { get; init; }
     public required Section Section { get; init; }
-    public required string Name { get; init; }
-    public required string Help { get; init; }
+    // les textes, écrits en français dans le catalogue, sont lus dans la langue choisie
+    public required string Name { get => T(field); init; }
+    public required string Help { get => T(field); init; }
     public ModKind Kind { get; init; } = ModKind.Toggle;
     public Needs Needs { get; init; } = Needs.Player | Needs.Host;
     /// <summary>Mots supplémentaires pour la recherche.</summary>
-    public string Keywords { get; init; } = "";
+    public string Keywords { get => T(field); init; } = "";
     /// <summary>Avertissement affiché quand le mod a un effet durable (sauvegarde…).</summary>
-    public string? Warning { get; init; }
+    public string? Warning { get => field is null ? null : T(field); init; }
 
     public double Min { get; init; }
     public double Max { get; init; } = 1;
@@ -47,7 +48,7 @@ public sealed class Mod : INotifyPropertyChanged
     public double Neutral { get; init; }
     public string Unit { get; init; } = "";
     /// <summary>Texte affiché à la position neutre quand elle signifie « ce que fait le jeu », et non une valeur.</summary>
-    public string? Rest { get; init; }
+    public string? Rest { get => field is null ? null : T(field); init; }
     /// <summary>Valeur posée par le raccourci clavier quand le curseur n'a encore jamais servi.</summary>
     public double Preset { get; init; } = double.NaN;
     /// <summary>Un seul mod actif à la fois par groupe.</summary>
@@ -102,9 +103,9 @@ public sealed class Mod : INotifyPropertyChanged
 
     public string ValueText => Rest is not null && Value == Neutral ? Rest : Unit switch
     {
-        "×" => $"×{Value:0.##}",
-        "" => $"{Value:0.##}",
-        _ => $"{Value:0.##} {Unit}",
+        "×" => string.Create(Lang.Culture, $"×{Value:0.##}"),
+        "" => Value.ToString("0.##", Lang.Culture),
+        _ => string.Create(Lang.Culture, $"{Value:0.##} {T(Unit)}"),
     };
 
     string _choice = "";
@@ -157,11 +158,11 @@ public sealed class Mod : INotifyPropertyChanged
         }
     }
 
-    string? _blocked = "Le jeu n'est pas lancé.";
+    string? _blocked = N("Le jeu n'est pas lancé.");
     /// <summary>Pourquoi le mod ne peut pas agir maintenant (null s'il le peut).</summary>
     public string? Blocked
     {
-        get => _blocked;
+        get => _blocked is null ? null : T(_blocked);
         internal set
         {
             if (_blocked == value) return;
@@ -171,7 +172,7 @@ public sealed class Mod : INotifyPropertyChanged
     }
 
     /// <summary>Sous-titre qui regroupe les mods d'une même page.</summary>
-    public string Part { get; internal set; } = "";
+    public string Part { get => T(field); internal set; } = "";
 
     /// <summary>Un interrupteur allumé, ou un curseur déplacé de sa position neutre.</summary>
     public bool IsActive => Kind switch

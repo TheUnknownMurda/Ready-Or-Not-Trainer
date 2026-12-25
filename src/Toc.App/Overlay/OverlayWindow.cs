@@ -108,13 +108,13 @@ public sealed partial class OverlayWindow : Window
     {
         if (m.Kind == ModKind.Action) { _ = _session.Run(m); return; }
         m.Switch();
-        _session.Say(m.Kind == ModKind.Slider ? $"{m.Name} : {(m.IsActive ? m.ValueText : "normal")}"
-            : $"{m.Name} : {(m.Enabled ? "activé" : "coupé")}" + (m.Enabled && m.Blocked is { } why ? $" ({why.TrimEnd('.').ToLowerInvariant()})" : ""));
+        _session.Say(m.Kind == ModKind.Slider ? T($"{m.Name} : {(m.IsActive ? m.ValueText : T("normal"))}")
+            : T($"{m.Name} : {T(m.Enabled ? "activé" : "coupé")}") + (m.Enabled && m.Blocked is { } why ? $" ({Lang.Inside(why)})" : ""));
     }
 
     public void ToggleMenu() => Dispatcher.BeginInvoke(() =>
     {
-        if (!_settings.OverlayEnabled) { _session.Say("Active la surcouche dans les réglages pour ouvrir le menu rapide"); return; }
+        if (!_settings.OverlayEnabled) { _session.Say(T("Active la surcouche dans les réglages pour ouvrir le menu rapide")); return; }
         if (_menu.IsOpen) _menu.Close(); else _menu.Open();
         Keys(_menu.IsOpen);
     });

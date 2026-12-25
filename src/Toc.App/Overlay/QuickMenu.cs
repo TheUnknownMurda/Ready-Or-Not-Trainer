@@ -8,18 +8,18 @@ public sealed class QuickMenu(GameSession session)
 {
     public sealed record Line(string Text, string Value, bool On, bool Enabled);
 
-    /// <summary>Page ouverte : null pour l'accueil, sinon le titre de la section.</summary>
-    string? _page;
+    /// <summary>Page ouverte : null pour l'accueil, 0 pour les favoris, puis une par section.</summary>
+    int? _page;
     List<Mod> _mods = [];
     int _index, _homeIndex;
     static readonly Section[] Sections = Enum.GetValues<Section>();
 
     public bool IsOpen { get; private set; }
-    public string Title => _page ?? "TOC";
-    public string Help => _page is null ? "Choisis une section. Tes favoris se règlent dans la fenêtre de TOC." : _mods[_index] is { Ready: false, Blocked: { } why } ? why : _mods[_index].Help;
-    public string Hint => _page is null ? "↑ ↓ choisir    Entrée ouvrir    Échap fermer"
+    public string Title => _page switch { null => "TOC", 0 => T("Favoris"), { } n => ModsPage.SectionName(Sections[n - 1]) };
+    public string Help => _page is null ? T("Choisis une section. Tes favoris se règlent dans la fenêtre de TOC.") : _mods[_index] is { Ready: false, Blocked: { } why } ? why : _mods[_index].Help;
+    public string Hint => T(_page is null ? "↑ ↓ choisir    Entrée ouvrir    Échap fermer"
         : _mods[_index].Kind == ModKind.Slider ? "← → régler    Entrée poser ou retirer    Échap retour"
-        : _mods[_index].Kind == ModKind.Action ? "↑ ↓ choisir    Entrée lancer    Échap retour" : "↑ ↓ choisir    Entrée basculer    Échap retour";
+        : _mods[_index].Kind == ModKind.Action ? "↑ ↓ choisir    Entrée lancer    Échap retour" : "↑ ↓ choisir    Entrée basculer    Échap retour");
     public int Index => _index;
 
     public void Open()
@@ -35,17 +35,17 @@ public sealed class QuickMenu(GameSession session)
         if (_page is null)
         {
             int fav = session.Mods.All.Count(m => m.Favorite);
-            return [new("Favoris", $"{fav}", session.Mods.All.Any(m => m.Favorite && m.IsActive), fav > 0), .. Sections.Select(s =>
+            return [new(T("Favoris"), $"{fav}", session.Mods.All.Any(m => m.Favorite && m.IsActive), fav > 0), .. Sections.Select(s =>
             {
                 int on = session.Mods.All.Count(m => m.Section == s && m.IsActive);
-                return new Line(ModsPage.SectionName(s), on > 0 ? $"{on} actif{(on > 1 ? "s" : "")}" : "", on > 0, true);
+                return new Line(ModsPage.SectionName(s), on > 1 ? T($"{on} actifs") : on == 1 ? T("1 actif") : "", on > 0, true);
             })];
         }
         return [.. _mods.Select(m => new Line(m.Name, m.Kind switch
         {
-            ModKind.Toggle => m.Enabled ? "activé" : "coupé",
+            ModKind.Toggle => T(m.Enabled ? "activé" : "coupé"),
             ModKind.Slider => $"‹ {m.ValueText} ›",
-            _ => "lancer",
+            _ => T("lancer"),
         }, m.IsActive, m.Ready || m.Kind != ModKind.Action))];
     }
 
@@ -74,8 +74,7 @@ public sealed class QuickMenu(GameSession session)
             _homeIndex = _index;
             _mods = _index == 0 ? [.. session.Mods.All.Where(m => m.Favorite)] : [.. session.Mods.All.Where(m => m.Section == Sections[_index - 1])];
             if (_mods.Count == 0) return;
-            _page = _index == 0 ? "Favoris" : ModsPage.SectionName(Sections[_index - 1]);
-            _index = 0;
+            (_page, _index) = (_index, 0);
             return;
         }
         var mod = _mods[_index];

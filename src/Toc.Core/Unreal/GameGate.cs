@@ -28,13 +28,13 @@ public sealed class GameCall
     }
 
     UeProperty P(string name) => Function.Param(name)
-        ?? throw new ArgumentException($"{Function.Name} n'a pas de paramètre « {name} ».");
+        ?? throw new ArgumentException(Lang.T($"{Function.Name} n'a pas de paramètre « {name} »."));
 
     public GameCall Set<T>(string name, T value) where T : unmanaged
     {
         var p = P(name);
         if (Marshal.SizeOf<T>() > p.TotalSize)
-            throw new ArgumentException($"{Function.Name}.{name} : taille {p.TotalSize}, reçu {Marshal.SizeOf<T>()}.");
+            throw new ArgumentException(Lang.T($"{Function.Name}.{name} : taille {p.TotalSize}, reçu {Marshal.SizeOf<T>()}."));
         MemoryMarshal.Write(Buffer.AsSpan(p.Offset), in value);
         return this;
     }
@@ -57,7 +57,7 @@ public sealed class GameCall
     public GameCall SetRaw(string name, ReadOnlySpan<byte> value)
     {
         var p = P(name);
-        if (value.Length > p.TotalSize) throw new ArgumentException($"{Function.Name}.{name} : taille {p.TotalSize}, reçu {value.Length}.");
+        if (value.Length > p.TotalSize) throw new ArgumentException(Lang.T($"{Function.Name}.{name} : taille {p.TotalSize}, reçu {value.Length}."));
         value.CopyTo(Buffer.AsSpan(p.Offset));
         return this;
     }

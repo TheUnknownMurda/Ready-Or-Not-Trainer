@@ -13,7 +13,7 @@ public static class Spawner
     public sealed record Row(string Name, byte Team, nint Table, long Id)
     {
         public bool IsSuspect => Team == 3;
-        public string Label => Name.Replace("Civilian", "Civil", StringComparison.Ordinal).Replace('_', ' ');
+        public string Label => Name.Replace("Civilian", T("Civil"), StringComparison.Ordinal).Replace('_', ' ');
     }
 
     static (int Generation, long At, List<GameObject> Points, List<Row> Rows) _level = (-1, 0, [], []);

@@ -1,4 +1,4 @@
-<UserControl x:Class="Toc.App.Controls.Picker" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<UserControl x:Class="Toc.App.Controls.Picker" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:Toc.App">
   <Grid>
     <Button x:Name="Open" Click="OnOpen" HorizontalContentAlignment="Stretch" Padding="11,6,9,7">
       <DockPanel>
@@ -9,7 +9,7 @@
     <Popup x:Name="Pop" StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=Open}">
       <Border Background="{StaticResource Deep}" BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="4" Padding="6" Margin="0,4,0,0" TextElement.Foreground="{StaticResource Paper}">
         <DockPanel Width="320" Height="380">
-          <TextBox x:Name="Filter" DockPanel.Dock="Top" Tag="Filtrer la liste…" Margin="0,0,0,6" TextChanged="OnFilter" PreviewKeyDown="OnFilterKey"/>
+          <TextBox x:Name="Filter" DockPanel.Dock="Top" Tag="{l:T 'Filtrer la liste…'}" Margin="0,0,0,6" TextChanged="OnFilter" PreviewKeyDown="OnFilterKey"/>
           <ListBox x:Name="Items" DisplayMemberPath="Label" PreviewMouseLeftButtonUp="OnPick" PreviewKeyDown="OnListKey" VirtualizingPanel.IsVirtualizing="True"/>
         </DockPanel>
       </Border>

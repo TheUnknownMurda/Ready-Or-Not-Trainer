@@ -1,5 +1,5 @@
 ﻿# Builds dist\Ready-Or-Not-Trainer-Setup.exe : the tool with its own .NET runtime, packed in a per-user installer.
-param([string]$Version = "1.0.0", [string]$Runtime = "10.0.15", [string]$Publisher = "TheUnknownMurda", [string]$Site = "https://github.com/TheUnknownMurda/Ready-Or-Not-Trainer", [switch]$Offline)
+param([string]$Version = "1.1.0", [string]$Runtime = "10.0.15", [string]$Publisher = "TheUnknownMurda", [string]$Site = "https://github.com/TheUnknownMurda/Ready-Or-Not-Trainer", [switch]$Offline)
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot
 $out = Join-Path $root "dist"

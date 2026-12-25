@@ -77,8 +77,8 @@ public sealed record WorldSnapshot
 /// <summary>Construit les photos. Garde d'une fois sur l'autre ce qui ne change pas (noms, armes).</summary>
 public sealed class SnapshotReader
 {
-    readonly Dictionary<nint, string> _labels = [], _items = [];
-    readonly int[] _counts = new int[8];
+    readonly Dictionary<nint, (string Word, int Number)> _labels = [];
+    readonly Dictionary<nint, string> _items = [];
     IReadOnlyList<DoorInfo> _doors = [];
     IReadOnlyList<TrapInfo> _traps = [];
     IReadOnlyList<EvidenceInfo> _evidence = [];
@@ -90,7 +90,6 @@ public sealed class SnapshotReader
     {
         _labels.Clear();
         _items.Clear();
-        Array.Clear(_counts);
         (_doors, _traps, _evidence, _objectives) = ([], [], [], []);
         (_nextDoors, _nextRest) = (0, 0);
         _title = "";
@@ -109,7 +108,7 @@ public sealed class SnapshotReader
         if (now >= _nextRest)
         {
             _nextRest = now + 1000;
-            if (_title.Length == 0) _title = Title(g);
+            if (_title.Length == 0 && g.Scene != Scene.Station) _title = Title(g);
             _traps = g.Scene == Scene.Mission ? [.. ModCatalog.Traps(g).Select(Trap)] : [];
             _evidence = g.Playing ? [.. ModCatalog.Evidence(g).Select(Proof)] : [];
             _objectives = [.. g.State.List("MissionObjectives").Where(o => !o.GetBool("bHiddenObjective") || o.Get<byte>("ObjectiveStatus") == 1)
@@ -127,7 +126,7 @@ public sealed class SnapshotReader
 
         return new()
         {
-            Scene = g.Scene, Map = g.Map, Title = _title, Generation = g.Generation, IsHost = g.IsHost,
+            Scene = g.Scene, Map = g.Map, Title = g.Scene == Scene.Station ? T("Poste de police") : _title, Generation = g.Generation, IsHost = g.IsHost,
             Playing = g.Playing, Planning = g.Planning, Elapsed = g.State.Get<float>("TimeSinceMatchStarted"),
             Me = g.HasPlayer ? Read(g.Me, CharacterKind.Player, hunting) : null,
             Camera = Camera(g), People = people, Doors = _doors, Traps = _traps, Evidence = _evidence, Objectives = _objectives,
@@ -162,22 +161,19 @@ public sealed class SnapshotReader
 
     string Label(GameObject c, CharacterKind kind)
     {
-        if (_labels.TryGetValue(c.Address, out string? s)) return s;
-        if (kind == CharacterKind.Squad)
+        if (kind == CharacterKind.Player) return T("Toi");
+        if (!_labels.TryGetValue(c.Address, out var l))
         {
-            // Rouge et Bleu comme à la radio du jeu ; sinon simple numéro
-            string team = c.Get<byte>("DefaultTeam") switch { 1 => "Rouge", 2 => "Bleu", _ => "Officier" };
-            int n = _labels.Values.Count(l => l.StartsWith(team, StringComparison.Ordinal)) + 1;
-            return _labels[c.Address] = $"{team} {n}";
+            // Rouge et Bleu comme à la radio du jeu
+            string word = kind switch
+            {
+                CharacterKind.Suspect => N("Suspect"),
+                CharacterKind.Civilian => N("Civil"),
+                _ => c.Get<byte>("DefaultTeam") switch { 1 => N("Rouge"), 2 => N("Bleu"), _ => N("Officier") },
+            };
+            l = _labels[c.Address] = (word, _labels.Values.Count(x => x.Word == word) + 1);
         }
-        int number = ++_counts[(int)kind];
-        return _labels[c.Address] = kind switch
-        {
-            CharacterKind.Player => "Toi",
-            CharacterKind.Suspect => $"Suspect {number}",
-            CharacterKind.Civilian => $"Civil {number}",
-            _ => $"Inconnu {number}",
-        };
+        return $"{T(l.Word)} {l.Number}";
     }
 
     string Weapon(GameObject c)
@@ -203,7 +199,7 @@ public sealed class SnapshotReader
 
     static TrapInfo Trap(GameObject t)
     {
-        string label = t.Get<byte>("TrapType") switch { 0 => "Alarme", 1 => "Flashbang", 2 => "Explosif", 3 => "Gaz toxique", _ => "Piège" };
+        string label = T(t.Get<byte>("TrapType") switch { 0 => "Alarme", 1 => "Flashbang", 2 => "Explosif", 3 => "Gaz toxique", _ => "Piège" });
         return new(t.Address, WorldPosition(t), label, t.Get<byte>("TrapStatus") == 0);
     }
 
@@ -211,7 +207,7 @@ public sealed class SnapshotReader
     {
         bool weapon = e.IsA("BaseItem");
         string label = weapon ? ItemName(e) : e.Str("EvidenceName");
-        return new(e.Address, WorldPosition(e), label.Length > 0 ? label : "Preuve", weapon);
+        return new(e.Address, WorldPosition(e), label.Length > 0 ? label : T("Preuve"), weapon);
     }
 
     /// <summary>Position dans le monde d'un objet éventuellement attaché à un autre (piège sur une porte).</summary>
@@ -233,7 +229,6 @@ public sealed class SnapshotReader
 
     static string Title(GameContext g)
     {
-        if (g.Scene == Scene.Station) return "Poste de police";
         string t = g.Text(g.World.Ref("PersistentLevel").Ref("LevelScriptActor"), "LevelData.FriendlyLevelName");
         return t.Length > 0 ? MissionLauncher.Readable(t) : MissionLauncher.Fallback(g.Map);
     }

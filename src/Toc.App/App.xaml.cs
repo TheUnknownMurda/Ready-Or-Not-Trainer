@@ -46,11 +46,12 @@ public partial class App : Application
         DispatcherUnhandledException += (_, x) =>
         {
             x.Handled = true;
-            _session?.Say($"Erreur de l'interface : {x.Exception.Message}");
+            _session?.Say(T($"Erreur de l'interface : {x.Exception.Message}"));
             try { File.AppendAllText(Path.Combine(DataFolder(), "toc-erreurs.txt"), $"{DateTime.Now:s}\n{x.Exception}\n\n"); } catch (IOException) { }
         };
 
 #if APERCU
+        Lang.Use(Environment.GetEnvironmentVariable("TOC_LANGUE"));
         if (e.Args is ["--apercu", var output, .. var photo])
         {
             Preview.Run(this, output, photo.FirstOrDefault());
@@ -65,17 +66,19 @@ public partial class App : Application
         if (e.Args is ["--apercu-reel", var output3, .. var mods]) _hidden = (output3, mods);
 #endif
 
+        string data = _hidden is { } h ? Path.Combine(h.Folder, "donnees") : DataFolder();
+        Directory.CreateDirectory(data);
+        _settings = ToolSettings.Load(Path.Combine(data, "toc-reglages.json"));
+        Lang.Use(_settings.Language);
+
         _single = new Mutex(true, "TOC.ReadyOrNot", out bool first);
         if (!first && !e.Args.Contains("--admin"))
         {
-            MessageBox.Show("TOC est déjà ouvert.", "TOC", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(T("TOC est déjà ouvert."), "TOC", MessageBoxButton.OK, MessageBoxImage.Information);
             Shutdown();
             return;
         }
 
-        string data = _hidden is { } h ? Path.Combine(h.Folder, "donnees") : DataFolder();
-        Directory.CreateDirectory(data);
-        _settings = ToolSettings.Load(Path.Combine(data, "toc-reglages.json"));
         if (_hidden is not null) _settings.ProtectAchievements = false; // simple lecture : le joueur est peut-être en train de jouer
         if (!GameInstall.IsGame(_settings.GameFolder)) _settings.GameFolder = GameInstall.Find() ?? "";
         _session = new GameSession(data) { ProtectAchievements = _settings.ProtectAchievements };
@@ -112,8 +115,8 @@ public partial class App : Application
     /// <summary>Une mission terminée avec l'outil est enregistrée par le jeu : on garde de quoi revenir en arrière.</summary>
     void CopySaves(SaveBackups backups)
     {
-        try { if (backups.Auto() is not null) _session?.Say("Sauvegardes copiées"); }
-        catch (Exception x) when (x is IOException or UnauthorizedAccessException or OperationCanceledException) { _session?.Say($"Sauvegardes non copiées : {x.Message}"); }
+        try { if (backups.Auto() is not null) _session?.Say(T("Sauvegardes copiées")); }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException or OperationCanceledException) { _session?.Say(T($"Sauvegardes non copiées : {x.Message}")); }
     }
 
     void Store()
@@ -144,7 +147,7 @@ public partial class App : Application
     public static void StopEverything(GameSession session)
     {
         foreach (var m in session.Mods.All) m.Reset();
-        session.Say("Tous les mods sont coupés");
+        session.Say(T("Tous les mods sont coupés"));
     }
 
     public static void RestartAsAdmin()

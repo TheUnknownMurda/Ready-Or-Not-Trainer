@@ -10,5 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\..\native\gate.bin" LogicalName="gate.bin" />
+    <EmbeddedResource Include="Langues\en.json" LogicalName="en.json" />
+    <Using Include="Toc.Core.Lang" Static="true" />
   </ItemGroup>
 </Project>

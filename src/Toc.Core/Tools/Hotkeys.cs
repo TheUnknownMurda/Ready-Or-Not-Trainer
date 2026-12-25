@@ -33,6 +33,20 @@ public readonly record struct KeyChord(int Key, bool Ctrl, bool Alt, bool Shift)
 
     public static bool Supported(int vk) => Names.ContainsKey(vk);
 
+    /// <summary>La touche dans la langue choisie, à afficher.</summary>
+    public string Label
+    {
+        get
+        {
+            if (!Names.TryGetValue(Key, out string? n)) return "";
+            int word = n.StartsWith("Pavé ", StringComparison.Ordinal) || n.StartsWith("Touche ", StringComparison.Ordinal) ? n.IndexOf(' ') : n.Length;
+            return $"{(Ctrl ? "Ctrl+" : "")}{(Alt ? "Alt+" : "")}{(Shift ? T("Maj") + "+" : "")}{T(n[..word])}{n[word..]}";
+        }
+    }
+
+    public static string Show(string text) => Parse(text)?.Label ?? text;
+
+    /// <summary>La touche telle que les réglages la gardent, toujours en français.</summary>
     public override string ToString() =>
         !Names.TryGetValue(Key, out string? n) ? "" : $"{(Ctrl ? "Ctrl+" : "")}{(Alt ? "Alt+" : "")}{(Shift ? "Maj+" : "")}{n}";
 

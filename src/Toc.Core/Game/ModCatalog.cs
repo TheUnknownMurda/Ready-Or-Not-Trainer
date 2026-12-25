@@ -58,9 +58,9 @@ public static partial class ModCatalog
 
     static string Count(int n, string none, string one, string many) => n switch
     {
-        0 => none,
-        1 => $"1 {one}",
-        _ => $"{n} {many}",
+        0 => T(none),
+        1 => $"1 {T(one)}",
+        _ => $"{n} {T(many)}",
     };
 
     /// <summary>Une balle peut faire saigner même quand elle ne retire aucun point de vie.</summary>
@@ -98,7 +98,7 @@ public static partial class ModCatalog
                 r.Game.Do(r.Game.Me, "ResetHealth");
                 r.Game.Do(r.Game.Health, "ResetAllLimbHealth");
                 StopBleeding(r.Game);
-                return "Santé au maximum";
+                return T("Santé au maximum");
             },
         };
         yield return new Mod
@@ -236,7 +236,7 @@ public static partial class ModCatalog
             {
                 bool on = r.Game.Me.GetBool("bNVGOn");
                 r.Game.Do(r.Game.Me, on ? "DisableNightVisionGoggles" : "EnableNightVisionGoggles");
-                return on ? "Vision nocturne éteinte" : "Vision nocturne allumée";
+                return on ? T("Vision nocturne éteinte") : T("Vision nocturne allumée");
             },
         };
         yield return new Mod
@@ -248,7 +248,7 @@ public static partial class ModCatalog
             {
                 r.Game.Do(r.Game.Me, "UnlockAllActions");
                 if (FloorNear(r.Game, GameContext.PositionOf(r.Game.Me)) is { } p) r.Game.Teleport(r.Game.Me, p + new FVector(0, 0, 95));
-                return "Personnage débloqué";
+                return T("Personnage débloqué");
             },
         };
 
@@ -262,10 +262,10 @@ public static partial class ModCatalog
             {
                 var from = r.Game.CameraPosition;
                 var dir = r.Game.CameraRotation.Forward;
-                if (Trace(r.Game, from, from + dir * 30000) is not { } hit) return "Rien dans le viseur";
+                if (Trace(r.Game, from, from + dir * 30000) is not { } hit) return T("Rien dans le viseur");
                 Remember(r.Game);
                 var to = hit.Point + hit.Normal * 45 + new FVector(0, 0, hit.Normal.Z > 0.5 ? 60 : 0);
-                return r.Game.Teleport(r.Game.Me, to) ? "Téléporté" : "Pas assez de place à cet endroit";
+                return r.Game.Teleport(r.Game.Me, to) ? T("Téléporté") : T("Pas assez de place à cet endroit");
             },
         };
         yield return new Mod
@@ -276,7 +276,7 @@ public static partial class ModCatalog
             Run = r =>
             {
                 Saved = (r.Game.Generation, GameContext.PositionOf(r.Game.Me));
-                return "Position mémorisée";
+                return T("Position mémorisée");
             },
         };
         yield return new Mod
@@ -286,10 +286,10 @@ public static partial class ModCatalog
             Needs = InGame,
             Run = r =>
             {
-                if (Saved.Generation != r.Game.Generation) return "Aucune position mémorisée dans ce niveau";
+                if (Saved.Generation != r.Game.Generation) return T("Aucune position mémorisée dans ce niveau");
                 Remember(r.Game);
                 r.Game.Teleport(r.Game.Me, Saved.Position);
-                return "De retour à la position mémorisée";
+                return T("De retour à la position mémorisée");
             },
         };
         yield return new Mod
@@ -299,11 +299,11 @@ public static partial class ModCatalog
             Needs = InGame,
             Run = r =>
             {
-                if (Previous.Generation != r.Game.Generation) return "Aucune téléportation à annuler";
+                if (Previous.Generation != r.Game.Generation) return T("Aucune téléportation à annuler");
                 var p = Previous.Position;
                 Remember(r.Game);
                 r.Game.Teleport(r.Game.Me, p);
-                return "De retour au point de départ";
+                return T("De retour au point de départ");
             },
         };
     }

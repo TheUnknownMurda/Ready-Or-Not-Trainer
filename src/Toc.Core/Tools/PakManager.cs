@@ -85,21 +85,21 @@ public sealed partial class PakManager(string gameFolder)
                 }
                 else
                 {
-                    problems.Add($"{Path.GetFileName(source)} n'est pas un mod (.pak, .zip, .7z ou .rar).");
+                    problems.Add(T($"{Path.GetFileName(source)} n'est pas un mod (.pak, .zip, .7z ou .rar)."));
                     continue;
                 }
                 var list = files.ToList();
                 int paks = list.Count(f => f.EndsWith(".pak", StringComparison.OrdinalIgnoreCase));
-                if (paks == 0) { problems.Add($"{Path.GetFileName(source)} ne contient aucun fichier .pak."); continue; }
+                if (paks == 0) { problems.Add(T($"{Path.GetFileName(source)} ne contient aucun fichier .pak.")); continue; }
                 Directory.CreateDirectory(ModsFolder);
                 var clash = list.Select(f => Path.Combine(ModsFolder, Path.GetFileName(f))).FirstOrDefault(t => File.Exists(t) || File.Exists(t + OffSuffix));
-                if (clash is not null) { problems.Add($"{Path.GetFileNameWithoutExtension(clash)} est déjà installé."); continue; }
+                if (clash is not null) { problems.Add(T($"{Path.GetFileNameWithoutExtension(clash)} est déjà installé.")); continue; }
                 foreach (string f in list) File.Copy(f, Path.Combine(ModsFolder, Path.GetFileName(f)));
                 count += paks;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
             {
-                problems.Add($"{Path.GetFileName(source)} : {e.Message}");
+                problems.Add(T($"{Path.GetFileName(source)} : {e.Message}"));
             }
             finally
             {
@@ -119,10 +119,10 @@ public sealed partial class PakManager(string gameFolder)
         // Windows 11 sait lire les .7z et .rar avec son propre outil « tar »
         var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "tar.exe")) { CreateNoWindow = true, UseShellExecute = false, RedirectStandardError = true };
         foreach (string a in new[] { "-xf", archive, "-C", to }) start.ArgumentList.Add(a);
-        using var p = Process.Start(start) ?? throw new InvalidOperationException("extraction impossible.");
+        using var p = Process.Start(start) ?? throw new InvalidOperationException(T("extraction impossible."));
         p.StandardError.ReadToEnd();
         p.WaitForExit();
-        if (p.ExitCode != 0) throw new InvalidOperationException("Windows n'a pas pu ouvrir cette archive. Extrais-la à la main puis dépose le .pak.");
+        if (p.ExitCode != 0) throw new InvalidOperationException(T("Windows n'a pas pu ouvrir cette archive. Extrais-la à la main puis dépose le .pak."));
     }
 
     [GeneratedRegex(@"^pakchunk\d+(optional)?-Windows(_\d+_P)?\.(pak|ucas|utoc|sig)$|^global\.(ucas|utoc)$", RegexOptions.IgnoreCase)]

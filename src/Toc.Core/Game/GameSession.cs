@@ -70,7 +70,7 @@ public sealed partial class GameSession : IDisposable
         var done = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         Post(g =>
         {
-            string text = g is null ? "Le jeu n'est pas lancé." : Mods.Run(mod, g);
+            string text = g is null ? T("Le jeu n'est pas lancé.") : Mods.Run(mod, g);
             Said?.Invoke(text);
             done.SetResult(text);
         });
@@ -124,13 +124,13 @@ public sealed partial class GameSession : IDisposable
                 else if (_mem is not { IsAlive: true })
                 {
                     Disconnect(Link.NoGame);
-                    Say("Le jeu s'est fermé.");
+                    Say(T("Le jeu s'est fermé."));
                 }
                 else Step(_game);
             }
             catch (Exception e)
             {
-                Say($"Connexion interrompue : {e.Message}");
+                Say(T($"Connexion interrompue : {e.Message}"));
                 Disconnect(Link.Starting);
                 wait = 1500;
             }
@@ -184,7 +184,7 @@ public sealed partial class GameSession : IDisposable
             if (!gate.Install()) throw new InvalidOperationException(gate.LastError);
             var g = new GameContext(ue, gate);
             g.Refresh();
-            if (g.World.IsNull) throw new InvalidOperationException("Le jeu démarre.");
+            if (g.World.IsNull) throw new InvalidOperationException(T("Le jeu démarre."));
             g.Logged += Say;
             _mem = mem;
             _reader.Reset();

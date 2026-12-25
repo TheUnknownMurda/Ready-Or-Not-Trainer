@@ -397,7 +397,7 @@ public sealed class TacticalMap : FrameworkElement
     string Caption(MapTarget t) => t.Kind switch
     {
         TargetKind.Door => _snap.Doors.FirstOrDefault(d => d.Address == t.Address) is { } d
-            ? "Porte" + (d.Trapped ? " piégée" : d.Broken ? " défoncée" : d.Locked ? " verrouillée" : Math.Abs(d.OpenAngle) > 5 ? " ouverte" : "") : "",
+            ? T(d.Trapped ? "Porte piégée" : d.Broken ? "Porte défoncée" : d.Locked ? "Porte verrouillée" : Math.Abs(d.OpenAngle) > 5 ? "Porte ouverte" : "Porte") : "",
         TargetKind.Trap => _snap.Traps.FirstOrDefault(x => x.Address == t.Address)?.Label ?? "",
         TargetKind.Evidence => _snap.Evidence.FirstOrDefault(x => x.Address == t.Address)?.Label ?? "",
         _ => "",
